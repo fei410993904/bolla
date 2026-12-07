@@ -1,0 +1,25 @@
+{
+  "name": "Bolla & Fattura 鞋包代加工",
+  "short_name": "Bolla开单",
+  "description": "意大利鞋包代加工 Bolla (DDT) 与月结发票 (TD24) 移动端应用",
+  "start_url": "/bolla/",
+  "scope": "/bolla/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830305.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830305.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
