@@ -1,8 +1,8 @@
 {
-  "name": "Bolla & Fattura 鞋包代加工",
-  "short_name": "Bolla开单",
-  "description": "意大利鞋包代加工 Bolla (DDT) 与月结发票 (TD24) 移动端应用",
-  "start_url": "/bolla/",
+  "name": "Bolla & Fattura ",
+  "short_name": "Bolla",
+  "description": "Bolla (DDT) ",
+  "start_url": "/https://fei410993904.github.io/bolla/",
   "scope": "/bolla/",
   "display": "standalone",
   "orientation": "portrait-primary",
