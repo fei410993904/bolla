@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)file:///C:/Users/fei/Downloads/fix_fattura_a4_print_template.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calzaturificio · Bolla DDT &amp; Fattura TD24</title>
+  <script src="./index_files/saved_resource"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./index_files/css2" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* 打印专控样式：确保单页 A4 完整输出，绝不产生多余空白页 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body > *:not(#print-area) {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-0{bottom:0px}.right-1\.5{right:0.375rem}.right-4{right:1rem}.top-0{top:0px}.top-28{top:7rem}.top-4{top:1rem}.top-40{top:10rem}.left-0{left:0px}.top-full{top:100%}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-20{z-index:20}.col-span-2{grid-column:span 2 / span 2}.col-span-12{grid-column:span 12 / span 12}.col-span-6{grid-column:span 6 / span 6}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.mb-0\.5{margin-bottom:0.125rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-\[90vh\]{max-height:90vh}.max-h-44{max-height:11rem}.min-h-screen{min-height:100vh}.w-20{width:5rem}.w-24{width:6rem}.w-44{width:11rem}.w-52{width:13rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-max{width:max-content}.min-w-0{min-width:0px}.min-w-\[680px\]{min-width:680px}.min-w-full{min-width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.max-w-\[90vw\]{max-width:90vw}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-full{--tw-translate-y:-100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/95{background-color:rgb(238 242 255 / 0.95)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-16{padding-bottom:4rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-0\.5{padding-top:0.125rem}.pt-1\.5{padding-top:0.375rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.tracking-wide{letter-spacing:0.025em}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.selection\:bg-indigo-100 *::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800 *::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-100::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:right-3{right:0.75rem}.sm\:top-24{top:6rem}.sm\:top-36{top:9rem}.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:w-56{width:14rem}.sm\:w-auto{width:auto}.sm\:max-w-md{max-width:28rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-5{padding:1.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- 全局轻提示 -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主应用容器（max-w-4xl 居中防溢出） -->
+  <div id="app-shell" class="min-h-screen flex flex-col pb-16">
+    <!-- 顶部栏（仅保留本厂信息，向下滚动自动隐藏，回顶或上滑自动显示） -->
+    <header id="site-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs transition-transform duration-200 ease-out">
+      <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
+            DDT
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-company-name" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Tomaificio Artigiano di Rossi Mario</h1>
+            <p class="text-[11px] text-slate-500 truncate">送货单 Bolla (DDT) · 月底合并 Fattura Differita (TD24)</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体内容（max-w-4xl 居中） -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+      <!-- ==================== 1. DDT / BOLLA 开单与管理 ==================== -->
+      <section id="tab-bolla" class="tab-panel space-y-5">
+        <!-- 开单/编辑表单卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="bolla-form-heading" class="text-base font-extrabold text-slate-900">开具送货单 (Nuovo DDT / Bolla)</h2>
+              <p class="text-xs text-slate-500">按“客户 + 型号 + 工序”自动记忆与带入单价，打印 Bolla 时自动隐藏价格与总双数</p>
+            </div>
+            <button type="button" id="bolla-cancel-edit-btn" onclick="resetBollaForm()" class="hidden px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              取消修改
+            </button>
+          </div>
+
+          <form id="bolla-form" onsubmit="saveBolla(event)" class="space-y-4">
+            <input type="hidden" id="bolla-edit-id" value="">
+
+            <!-- 基本信息行 -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Bolla 编号 (N° DDT) *</label>
+                <input type="text" id="bolla-number" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">送货日期 (Data) *</label>
+                <input type="date" id="bolla-date" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">客户 (Cliente) *</label>
+                <select id="bolla-client" required="" onchange="onBollaClientChanged()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="cli_1">CALZATURIFICIO MODA MARCHE S.R.L.</option><option value="cli_2">PELLETTERIA FIRENZE LUX S.P.A.</option></select>
+              </div>
+            </div>
+
+            <!-- 明细行列表 -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">送货加工明细 (Articoli / Lavorazioni)</span>
+                <span class="text-[11px] text-slate-400">单价自动记忆 · 可随时修改</span>
+              </div>
+
+              <div id="bolla-items-container" class="space-y-2.5"><div class="bolla-item-row bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="row-num-label text-xs font-bold text-slate-600">第 1 行</span>
+          <button type="button" onclick="removeBollaItemRow(this)" class="text-xs text-red-500 hover:underline font-medium">移除此行</button>
+        </div>
+        <div class="grid grid-cols-12 gap-2">
+          <div class="relative col-span-12 sm:col-span-5">
+            <label class="block text-[11px] text-slate-500 mb-0.5">款号 (Modello)</label>
+            <input type="text" value="" placeholder="如 ART-301" autocomplete="off" oninput="onModelCodeInput(this)" onfocus="showModelCodeSuggestions(this)" onblur="hideModelCodeSuggestionsDelayed(this)" class="item-code w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold">
+            <div class="code-suggestions hidden absolute left-0 min-w-full w-max max-w-[90vw] sm:max-w-md top-full mt-1 z-20 bg-white border border-indigo-200 rounded-xl shadow-lg max-h-44 overflow-y-auto"></div>
+          </div>
+          <div class="col-span-12 sm:col-span-3">
+            <label class="block text-[11px] text-slate-500 mb-0.5">工序 (Lavorazione)</label>
+            <input type="text" value="tomaia aggiuntato" placeholder="tomaia aggiuntato" oninput="triggerTripletPriceLookup(this)" class="item-desc w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+          </div>
+          <div class="col-span-6 sm:col-span-2">
+            <label class="block text-[11px] text-slate-500 mb-0.5">数量 (Paia)</label>
+            <input type="number" step="0.01" min="0.01" value="" placeholder="0" class="item-qty w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold">
+          </div>
+          <div class="col-span-6 sm:col-span-2">
+            <label class="block text-[11px] text-slate-500 mb-0.5">
+              单价 (€)
+              <span class="auto-price-tag hidden text-[10px] text-emerald-600 font-bold ml-1">已带价</span>
+            </label>
+            <input type="number" step="0.01" min="0" value="" placeholder="0.00" oninput="markPriceManual(this)" class="item-price w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+          </div>
+        </div>
+      </div></div>
+
+              <!-- 固定悬浮在“打印”按钮下方的“+”按钮（再向下移动1行） -->
+              <div>
+                <button type="button" onclick="addBollaItemRow()" title="加一行" aria-label="加一行" class="fixed right-1.5 sm:right-3 top-40 sm:top-36 z-30 w-8 h-8 rounded-xl border border-indigo-400 bg-indigo-50/95 hover:bg-indigo-100 text-indigo-700 text-sm font-extrabold shadow-lg flex items-center justify-center transition">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">备注 (Annotazioni)</label>
+              <textarea id="bolla-notes" rows="3" placeholder="可选送货备注..." class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+              <button type="submit" id="bolla-submit-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">保存 Bolla</button>
+              <button type="button" id="bolla-save-print-btn" onclick="saveAndPrintBolla()" class="fixed right-1.5 sm:right-3 top-28 sm:top-24 z-30 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg border border-indigo-500 transition">
+                打印
+              </button>
+            </div>
+
+            <!-- 运输信息行 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">运输原因 (Causale)</label>
+                <input type="text" id="bolla-causale" value="C/Lavorazione" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">外包装 (Aspetto)</label>
+                <input type="text" id="bolla-aspetto" value="Scatole / Sacchi" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">件数 (Colli)</label>
+                <input type="text" id="bolla-colli" placeholder="如: 4" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">运输人 (Trasporto a cura)</label>
+                <input type="text" id="bolla-trasporto" value="Mittente" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- 已开 Bolla 列表 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">已开 Bolla 列表</h3>
+              <p class="text-xs text-slate-500">支持查看详情、修改内容与打印 A4 送货单</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="search" id="search-bolla-input" oninput="renderBolleList()" placeholder="搜编号 / 客户 / 款号 / 工序..." class="text-xs border border-slate-300 rounded-xl px-3 py-1.5 bg-white w-44 sm:w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="filter-bolla-client" onchange="renderBolleList()" class="text-xs border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white"><option value="">全部客户</option><option value="cli_1">CALZATURIFICIO MODA MARCHE S.R.L.</option><option value="cli_2">PELLETTERIA FIRENZE LUX S.P.A.</option></select>
+              <select id="filter-bolla-status" onchange="renderBolleList()" class="text-xs border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white">
+                <option value="all">全部状态</option>
+                <option value="unbilled">待开票</option>
+                <option value="billed">已开票</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="bolle-list-container" class="space-y-2.5">
+          <div class="border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 transition space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-slate-900">Bolla N° 1/2026</span>
+                  <span class="text-xs text-slate-500">07/12/2026</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">待开票</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-700 mt-0.5">CALZATURIFICIO MODA MARCHE S.R.L.</div>
+              </div>
+
+              <!-- 仅保留：查看、修改、打印 A4 -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openBollaViewModal('bol_demo_1')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                  查看
+                </button>
+                <button type="button" onclick="startEditBolla('bol_demo_1')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">
+                  修改
+                </button>
+                <button type="button" onclick="printBollaA4('bol_demo_1')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                  打印 A4
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-0.5"><span class="inline-block bg-slate-100 text-slate-700 rounded-md px-2 py-0.5 text-[11px] mr-1 mb-1">ART-402 · tomaia aggiuntato × 120</span><span class="inline-block bg-slate-100 text-slate-700 rounded-md px-2 py-0.5 text-[11px] mr-1 mb-1">ART-408 · tomaia aggiuntato × 80</span></div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 月底合并开 FATTURA DIFFERITA (TD24) ==================== -->
+      <section id="tab-fattura" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900">月底合并开 Fattura Differita (TD24)</h2>
+            <p class="text-xs text-slate-500">选择客户并勾选待开票 Bolla，核对单价后生成电子发票 XML (TD24) 与单页 A4 打印件</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">1. 选择客户 *</label>
+              <select id="fat-client-select" onchange="loadUnbilledBolleForFattura()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white"><option value="cli_1">CALZATURIFICIO MODA MARCHE S.R.L.</option><option value="cli_2">PELLETTERIA FIRENZE LUX S.P.A.</option></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">发票编号 (N° Fattura) *</label>
+              <input type="text" id="fat-number" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">开票日期 (Data Fattura) *</label>
+              <input type="date" id="fat-date" onchange="loadUnbilledBolleForFattura()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+            </div>
+          </div>
+
+          <!-- 待合并 Bolla 勾选 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">2. 勾选要合并的待开票 Bolla</span>
+              <button type="button" onclick="toggleAllFatturaBolle()" class="text-xs text-indigo-600 font-semibold hover:underline">
+                全选 / 取消全选
+              </button>
+            </div>
+            <div id="fat-bolle-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200"></div>
+          </div>
+
+          <!-- 汇总明细核对表 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">3. 核对汇总明细与单价 (支持微调并同步更新单价记忆)</span>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full min-w-[680px] text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold">
+                    <th class="py-2 px-2.5 w-24">来源 DDT</th>
+                    <th class="py-2 px-2.5 w-44">款号</th>
+                    <th class="py-2 px-2.5 w-52">工序</th>
+                    <th class="py-2 px-2.5 text-right w-20">数量</th>
+                    <th class="py-2 px-2.5 text-right w-24">单价 (€)</th>
+                    <th class="py-2 px-2.5 text-right w-24">小计 (€)</th>
+                  </tr>
+                </thead>
+                <tbody id="fat-items-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 税务 regime 与金额计算 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">增值税类型 (Regime IVA)</label>
+              <select id="fat-vat-mode" onchange="recalcFatturaTotals()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="22">IVA Ordinaria 22%</option>
+                <option value="RC_N67">Reverse Charge 0% (Art.17 c.6 lett. a-ter · N6.7)</option>
+                <option value="0">Esente / Non Imp. 0% (N2.2)</option>
+              </select>
+            </div>
+            <div class="text-right space-y-0.5">
+              <div class="text-xs text-slate-500">税前金额 Imponibile: <strong id="fat-sum-imponibile" class="text-slate-800">€ 0,00</strong></div>
+              <div class="text-xs text-slate-500">税额 IVA: <strong id="fat-sum-iva" class="text-slate-800">€ 0,00</strong></div>
+              <div class="text-base font-extrabold text-indigo-700">发票总计 Totale: <span id="fat-sum-totale">€ 0,00</span></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="generateFatturaTD24()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition">
+              确认生成 Fattura (TD24)
+            </button>
+          </div>
+        </div>
+
+        <!-- 已开 Fattura 列表 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">已开 Fattura 列表</h3>
+              <p class="text-xs text-slate-500">支持查看明细、下载 FatturaPA XML (TD24) 与单页 A4 打印</p>
+            </div>
+          </div>
+          <div id="fatture-list-container" class="space-y-2.5"><div class="py-8 text-center text-xs text-slate-400">暂无已开具的 Fattura 记录</div></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 客户档案 ==================== -->
+      <section id="tab-clients" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">客户档案管理 (Anagrafica Clienti)</h2>
+            <p class="text-xs text-slate-500">管理客户 P.IVA、Codice Fiscale、SDI 码、送货地址与默认付款条件</p>
+          </div>
+          <button type="button" onclick="openClientModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs shrink-0">
+            + 新增客户
+          </button>
+        </div>
+
+        <div id="clients-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-extrabold text-sm text-slate-900">CALZATURIFICIO MODA MARCHE S.R.L.</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 bg-amber-50 text-amber-700">
+                  待开票 1
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">Via Roma 118, 63821 Porto Sant’Elpidio (FM)</p>
+              <div class="pt-1.5 text-xs text-slate-600 space-y-0.5">
+                <div>P.IVA: <strong class="text-slate-800">01876540449</strong> · SDI: <strong class="text-slate-800">M5UXCR1</strong></div>
+                <div>付款条件: <span class="text-slate-700">Bonifico Bancario 30 gg FM</span></div>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex justify-end gap-2">
+              <button type="button" onclick="openClientModal('cli_1')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">编辑</button>
+              <button type="button" onclick="deleteClient('cli_1')" class="px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-bold">删除</button>
+            </div>
+          </div>
+        
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-extrabold text-sm text-slate-900">PELLETTERIA FIRENZE LUX S.P.A.</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 bg-slate-100 text-slate-500">
+                  待开票 0
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">Via Pratese 88, 50145 Firenze (FI)</p>
+              <div class="pt-1.5 text-xs text-slate-600 space-y-0.5">
+                <div>P.IVA: <strong class="text-slate-800">05123450488</strong> · SDI: <strong class="text-slate-800">USAL8PV</strong></div>
+                <div>付款条件: <span class="text-slate-700">Bonifico Bancario 60 gg FM</span></div>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex justify-end gap-2">
+              <button type="button" onclick="openClientModal('cli_2')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">编辑</button>
+              <button type="button" onclick="deleteClient('cli_2')" class="px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-bold">删除</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 本厂设置与数据备份 ==================== -->
+      <section id="tab-settings" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-900">本厂资料设置 (Ditta Individuale)</h2>
+            <p class="text-xs text-slate-500">用于生成 FatturaPA XML 节点与 A4 Bolla / Fattura 抬头</p>
+          </div>
+
+          <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">本厂名称 (Ragione Sociale / Denominazione) *</label>
+                <input type="text" id="set-name" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Partita IVA (11位数字) *</label>
+                <input type="text" id="set-piva" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Codice Fiscale *</label>
+                <input type="text" id="set-cf" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">街道地址 (Indirizzo)</label>
+                <input type="text" id="set-street" placeholder="Via dell'Industria 12" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div class="grid grid-cols-3 gap-2 sm:col-span-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">邮编 CAP</label>
+                  <input type="text" id="set-cap" placeholder="63812" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">城市 Comune</label>
+                  <input type="text" id="set-city" placeholder="Montegranaro" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">省 Provincia</label>
+                  <input type="text" id="set-prov" maxlength="2" placeholder="FM" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 uppercase">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">PEC 邮箱 / SDI 接收码</label>
+                <input type="text" id="set-pec" placeholder="ditta@pec.it" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">联系电话 / 邮箱</label>
+                <input type="text" id="set-phone" placeholder="Tel. 0734 000000" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">开户银行 (Banca)</label>
+                <input type="text" id="set-bank" placeholder="Intesa Sanpaolo" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">银行账号 IBAN</label>
+                <input type="text" id="set-iban" placeholder="IT60X0542811101000000123456" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">默认 IVA 税率模式</label>
+                <select id="set-vat-mode" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="22">IVA Ordinaria 22%</option>
+                  <option value="RC_N67">Reverse Charge 0% (Art.17 / N6.7)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">默认 Bolla 运输原因</label>
+                <input type="text" id="set-default-causale" value="C/Lavorazione" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">默认运输人 (Trasporto a cura)</label>
+                <input type="text" id="set-default-trasporto" value="Mittente" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs">
+                保存本厂设置
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 数据备份与 CSV 账目导出 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">数据安全备份与账目导出</h3>
+          <p class="text-xs text-slate-500">所有单据与单价记忆默认保存在本地浏览器中，建议定期导出 JSON 备份文件防丢失。</p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" onclick="exportBackupJson()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+              导出完整 JSON 备份
+            </button>
+            <label class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">
+              导入 JSON 恢复
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+            </label>
+            <button type="button" onclick="exportLedgerCsv()" class="px-4 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">
+              导出 CSV 账目明细
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 屏幕底部选择栏（跟随顶部标题栏同步显示与隐藏） -->
+    <footer id="bottom-tab-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xs border-t border-slate-200 shadow-lg transition-transform duration-200 ease-out">
+      <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2">
+        <!-- 底部直接显示四个标签选择栏 -->
+        <div class="grid grid-cols-4 gap-1.5" role="tablist" aria-label="功能分区选择">
+          <button type="button" onclick="switchTab('bolla')" data-tab="bolla" class="nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-2xs text-center truncate">
+            DDT / Bolla
+          </button>
+          <button type="button" onclick="switchTab('fattura')" data-tab="fattura" class="nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 text-center truncate">
+            月底 Fattura
+          </button>
+          <button type="button" onclick="switchTab('clients')" data-tab="clients" class="nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 text-center truncate">
+            客户档案
+          </button>
+          <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 text-center truncate">
+            本厂设置
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 弹窗 A: 查看 BOLLA 详情 ==================== -->
+  <div id="bolla-view-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="view-bolla-title" class="text-base font-extrabold text-slate-900">Bolla 详情</h3>
+          <p id="view-bolla-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeBollaViewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+      </div>
+      <div id="view-bolla-body" class="p-4 overflow-y-auto space-y-3.5 flex-1 text-sm"></div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeBollaViewModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+          关闭
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="view-bolla-edit-btn" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">
+            修改 Bolla
+          </button>
+          <button type="button" id="view-bolla-print-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">
+            打印 A4
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 B: 查看 FATTURA 详情 ==================== -->
+  <div id="fattura-view-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="view-fat-title" class="text-base font-extrabold text-slate-900">Fattura 详情</h3>
+          <p id="view-fat-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeFatturaViewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+      </div>
+      <div id="view-fat-body" class="p-4 overflow-y-auto space-y-3.5 flex-1 text-sm"></div>
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeFatturaViewModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+          关闭
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="view-fat-xml-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+            下载 XML (TD24)
+          </button>
+          <button type="button" id="view-fat-print-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">
+            打印 A4
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 C: 新增 / 编辑客户 ==================== -->
+  <div id="client-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="client-modal-title" class="text-base font-extrabold text-slate-900">新增客户</h3>
+        <button type="button" onclick="closeClientModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+      </div>
+      <form id="client-form" onsubmit="saveClient(event)" class="p-4 space-y-3">
+        <input type="hidden" id="client-id">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">客户公司名称 (Ragione Sociale) *</label>
+          <input type="text" id="client-name" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Partita IVA *</label>
+            <input type="text" id="client-piva" required="" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Codice Fiscale</label>
+            <input type="text" id="client-cf" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Codice Destinatario (SDI 7位)</label>
+            <input type="text" id="client-sdi" maxlength="7" placeholder="0000000" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 uppercase">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PEC 邮箱 (选填)</label>
+            <input type="text" id="client-pec" placeholder="cliente@pec.it" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">注册地址 (Sede Legale: Via, CAP, Città, Prov.)</label>
+          <input type="text" id="client-address" placeholder="Via Roma 50, 63821 Porto Sant'Elpidio (FM)" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">送货地址 (Destinazione Merce，同注册地址可留空)</label>
+          <input type="text" id="client-destinazione" placeholder="留空默认同注册地址" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">默认付款条件 (Condizioni Pagamento · 用于 XML)</label>
+          <input type="text" id="client-payment" value="Bonifico Bancario 30 gg FM" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2">
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeClientModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">保存客户</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 自定义确认弹窗（替代 confirm） ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
+      <h4 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">确认操作</h4>
+      <p id="confirm-modal-msg" class="text-xs sm:text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">取消</button>
+        <button type="button" id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 专用 A4 打印容器 ==================== -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // ---------------- 本地状态与初始化 ----------------
+    const STORAGE_KEY = 'ditta_shoe_bag_ddt_td24_v2';
+
+    const DEFAULT_STATE = {
+      settings: {
+        name: 'Tomaificio Artigiano di Rossi Mario',
+        piva: '02345670441',
+        cf: 'RSSMRA80A01F526X',
+        street: 'Via dell’Industria 24',
+        cap: '63812',
+        city: 'Montegranaro',
+        prov: 'FM',
+        pec: 'tomaificiorossi@pec.it',
+        phone: 'Tel. 0734 890123',
+        bank: 'Intesa Sanpaolo',
+        iban: 'IT60X0542811101000000123456',
+        vatMode: '22',
+        defaultCausale: 'C/Lavorazione',
+        defaultTrasporto: 'Mittente'
+      },
+      clients: [
+        {
+          id: 'cli_1',
+          name: 'CALZATURIFICIO MODA MARCHE S.R.L.',
+          piva: '01876540449',
+          cf: '01876540449',
+          sdi: 'M5UXCR1',
+          pec: '',
+          address: 'Via Roma 118, 63821 Porto Sant’Elpidio (FM)',
+          destinazione: '',
+          payment: 'Bonifico Bancario 30 gg FM'
+        },
+        {
+          id: 'cli_2',
+          name: 'PELLETTERIA FIRENZE LUX S.P.A.',
+          piva: '05123450488',
+          cf: '05123450488',
+          sdi: 'USAL8PV',
+          pec: '',
+          address: 'Via Pratese 88, 50145 Firenze (FI)',
+          destinazione: 'Magazzino Logistica - Via del Lavoro 5, Scandicci (FI)',
+          payment: 'Bonifico Bancario 60 gg FM'
+        }
+      ],
+      bolle: [
+        {
+          id: 'bol_demo_1',
+          number: '1/2026',
+          date: new Date().toISOString().slice(0, 10),
+          clientId: 'cli_1',
+          causale: 'C/Lavorazione',
+          aspetto: 'Scatole / Sacchi',
+          colli: '4',
+          trasporto: 'Mittente',
+          notes: '',
+          billed: false,
+          fatturaId: null,
+          items: [
+            { code: 'ART-402', desc: 'tomaia aggiuntato', qty: 120, price: 4.50 },
+            { code: 'ART-408', desc: 'tomaia aggiuntato', qty: 80, price: 5.20 }
+          ]
+        }
+      ],
+      fatture: [],
+      priceMemory: {
+        'cli_1||art-402||tomaia aggiuntato': 4.50,
+        'cli_1||art-408||tomaia aggiuntato': 5.20
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          clients: Array.isArray(parsed.clients) ? parsed.clients : structuredClone(DEFAULT_STATE.clients),
+          bolle: Array.isArray(parsed.bolle) ? parsed.bolle : [],
+          fatture: Array.isArray(parsed.fatture) ? parsed.fatture : [],
+          priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {}
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('本地存储已满，请及时导出 JSON 备份', 'error');
+      }
+    }
+
+    // ---------------- 基础工具 ----------------
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function xmlEsc(str) {
+      return esc(str);
+    }
+
+    function formatDateIT(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function formatEur(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getClient(id) {
+      return state.clients.find(c => c.id === id) || null;
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+      el.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold transition-opacity duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2500);
+    }
+
+    let confirmAction = null;
+    function openConfirmModal(title, msg, onOk) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = msg;
+      confirmAction = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmAction = null;
+    }
+    document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+      if (typeof confirmAction === 'function') confirmAction();
+      closeConfirmModal();
+    });
+
+    // ---------------- 三元组（客户 + 型号 + 工序）单价记忆 ----------------
+    function makePriceTripletKey(clientId, code, desc) {
+      return `${clientId || ''}||${(code || '').trim().toLowerCase()}||${(desc || '').trim().toLowerCase()}`;
+    }
+
+    function rememberTripletPrice(clientId, code, desc, price) {
+      const num = parseFloat(price);
+      if (!clientId || isNaN(num) || num <= 0) return;
+      if (!code.trim() && !desc.trim()) return;
+      state.priceMemory[makePriceTripletKey(clientId, code, desc)] = num;
+    }
+
+    function getRememberedTripletPrice(clientId, code, desc) {
+      if (!clientId || (!code.trim() && !desc.trim())) return null;
+      const exactKey = makePriceTripletKey(clientId, code, desc);
+      if (state.priceMemory[exactKey] !== undefined) {
+        return state.priceMemory[exactKey];
+      }
+      // 兼容查询历史 Fattura 中的同三元组单价
+      const codeNorm = code.trim().toLowerCase();
+      const descNorm = desc.trim().toLowerCase();
+      for (const f of state.fatture) {
+        if (f.clientId !== clientId) continue;
+        for (const it of (f.items || [])) {
+          if ((it.code || '').trim().toLowerCase() === codeNorm &&
+              (it.desc || '').trim().toLowerCase() === descNorm &&
+              Number(it.price) > 0) {
+            return Number(it.price);
+          }
+        }
+      }
+      return null;
+    }
+
+    // ---------------- 导航切换 ----------------
+    const TAB_LABELS = {
+      bolla: 'DDT / Bolla',
+      fattura: '月底 Fattura',
+      clients: '客户档案',
+      settings: '本厂设置'
+    };
+
+    function toggleBottomNavMenu(forceOpen = null) {
+      const dropdown = document.getElementById('bottom-nav-dropdown');
+      const arrow = document.getElementById('bottom-nav-arrow');
+      if (!dropdown) return;
+      const shouldOpen = forceOpen !== null ? forceOpen : dropdown.classList.contains('hidden');
+      dropdown.classList.toggle('hidden', !shouldOpen);
+      if (arrow) arrow.textContent = shouldOpen ? '收起导航 ▴' : '展开导航 ▾';
+    }
+
+    function selectBottomNav(tab) {
+      switchTab(tab);
+      toggleBottomNavMenu(false);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-2xs text-center truncate'
+          : 'nav-tab px-2 sm:px-3 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 text-center truncate';
+      });
+
+      if (tab === 'bolla') renderBolleList();
+      if (tab === 'fattura') {
+        initFatturaTab();
+        renderFattureList();
+      }
+      if (tab === 'clients') renderClientsList();
+      if (tab === 'settings') populateSettingsForm();
+    }
+
+    function refreshClientSelects() {
+      const opts = state.clients.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      const bollaClient = document.getElementById('bolla-client');
+      const prevBollaCli = bollaClient.value;
+      bollaClient.innerHTML = opts || '<option value="">请先在客户档案添加客户</option>';
+      if (prevBollaCli && state.clients.some(c => c.id === prevBollaCli)) bollaClient.value = prevBollaCli;
+
+      const filterBollaCli = document.getElementById('filter-bolla-client');
+      const prevFilter = filterBollaCli.value;
+      filterBollaCli.innerHTML = `<option value="">全部客户</option>${opts}`;
+      filterBollaCli.value = prevFilter;
+
+      const fatClient = document.getElementById('fat-client-select');
+      const prevFatCli = fatClient.value;
+      fatClient.innerHTML = opts || '<option value="">请先添加客户</option>';
+      if (prevFatCli && state.clients.some(c => c.id === prevFatCli)) fatClient.value = prevFatCli;
+    }
+
+    // ---------------- 1. DDT / BOLLA 开单与编辑 ----------------
+    function getNextBollaNumber() {
+      const year = new Date().getFullYear();
+      const suffix = `/${year}`;
+      const nums = state.bolle
+        .map(b => {
+          const s = String(b.number || '');
+          if (s.includes('/')) {
+            const parts = s.split('/');
+            return parts[1] === String(year) ? parseInt(parts[0].replace(/\D/g, ''), 10) : NaN;
+          }
+          return parseInt(s.replace(/\D/g, ''), 10);
+        })
+        .filter(n => !isNaN(n));
+      const maxNum = nums.length ? Math.max(...nums) : 0;
+      return `${String(maxNum + 1).padStart(3, '0')}${suffix}`;
+    }
+
+    function resetBollaForm() {
+      document.getElementById('bolla-form-heading').textContent = '开具送货单 (Nuovo DDT / Bolla)';
+      document.getElementById('bolla-submit-btn').textContent = '保存 Bolla';
+      document.getElementById('bolla-cancel-edit-btn').classList.add('hidden');
+      document.getElementById('bolla-edit-id').value = '';
+      document.getElementById('bolla-number').value = getNextBollaNumber();
+      document.getElementById('bolla-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('bolla-causale').value = state.settings.defaultCausale || 'C/Lavorazione';
+      document.getElementById('bolla-aspetto').value = 'Scatole / Sacchi';
+      document.getElementById('bolla-colli').value = '';
+      document.getElementById('bolla-trasporto').value = state.settings.defaultTrasporto || 'Mittente';
+      document.getElementById('bolla-notes').value = '';
+
+      const container = document.getElementById('bolla-items-container');
+      container.innerHTML = '';
+      addBollaItemRow();
+    }
+
+    function startEditBolla(bollaId) {
+      const b = state.bolle.find(x => x.id === bollaId);
+      if (!b) return;
+      switchTab('bolla');
+      refreshClientSelects();
+
+      document.getElementById('bolla-form-heading').textContent = `修改送货单 · Bolla N° ${b.number}`;
+      document.getElementById('bolla-submit-btn').textContent = '更新 Bolla';
+      document.getElementById('bolla-cancel-edit-btn').classList.remove('hidden');
+
+      document.getElementById('bolla-edit-id').value = b.id;
+      document.getElementById('bolla-number').value = b.number;
+      document.getElementById('bolla-date').value = b.date;
+      document.getElementById('bolla-client').value = b.clientId;
+      document.getElementById('bolla-causale').value = b.causale || 'C/Lavorazione';
+      document.getElementById('bolla-aspetto').value = b.aspetto || 'Scatole / Sacchi';
+      document.getElementById('bolla-colli').value = b.colli || '';
+      document.getElementById('bolla-trasporto').value = b.trasporto || 'Mittente';
+      document.getElementById('bolla-notes').value = b.notes || '';
+
+      const container = document.getElementById('bolla-items-container');
+      container.innerHTML = '';
+      (b.items || []).forEach(it => addBollaItemRow(it));
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onBollaClientChanged() {
+      document.querySelectorAll('#bolla-items-container .bolla-item-row').forEach(row => {
+        const codeEl = row.querySelector('.item-code');
+        if (codeEl) triggerTripletPriceLookup(codeEl);
+      });
+    }
+
+    function addBollaItemRow(item = {}) {
+      const container = document.getElementById('bolla-items-container');
+      const row = document.createElement('div');
+      row.className = 'bolla-item-row bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2';
+
+      const idx = container.children.length + 1;
+      const codeVal = item.code || '';
+      const descVal = item.desc !== undefined ? item.desc : 'tomaia aggiuntato';
+      const qtyVal = (item.qty !== undefined && item.qty !== null && item.qty !== '') ? item.qty : '';
+      const priceVal = (item.price !== undefined && item.price !== null && item.price !== '') ? item.price : '';
+
+      row.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="row-num-label text-xs font-bold text-slate-600">第 ${idx} 行</span>
+          <button type="button" onclick="removeBollaItemRow(this)" class="text-xs text-red-500 hover:underline font-medium">移除此行</button>
+        </div>
+        <div class="grid grid-cols-12 gap-2">
+          <div class="relative col-span-12 sm:col-span-5">
+            <label class="block text-[11px] text-slate-500 mb-0.5">款号 (Modello)</label>
+            <input type="text" value="${esc(codeVal)}" placeholder="如 ART-301" autocomplete="off"
+              oninput="onModelCodeInput(this)"
+              onfocus="showModelCodeSuggestions(this)"
+              onblur="hideModelCodeSuggestionsDelayed(this)"
+              class="item-code w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold" />
+            <div class="code-suggestions hidden absolute left-0 min-w-full w-max max-w-[90vw] sm:max-w-md top-full mt-1 z-20 bg-white border border-indigo-200 rounded-xl shadow-lg max-h-44 overflow-y-auto"></div>
+          </div>
+          <div class="col-span-12 sm:col-span-3">
+            <label class="block text-[11px] text-slate-500 mb-0.5">工序 (Lavorazione)</label>
+            <input type="text" value="${esc(descVal)}" placeholder="tomaia aggiuntato"
+              oninput="triggerTripletPriceLookup(this)"
+              class="item-desc w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          </div>
+          <div class="col-span-6 sm:col-span-2">
+            <label class="block text-[11px] text-slate-500 mb-0.5">数量 (Paia)</label>
+            <input type="number" step="0.01" min="0.01" value="${qtyVal}" placeholder="0"
+              class="item-qty w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold" />
+          </div>
+          <div class="col-span-6 sm:col-span-2">
+            <label class="block text-[11px] text-slate-500 mb-0.5">
+              单价 (€)
+              <span class="auto-price-tag hidden text-[10px] text-emerald-600 font-bold ml-1">已带价</span>
+            </label>
+            <input type="number" step="0.01" min="0" value="${priceVal}" placeholder="0.00"
+              oninput="markPriceManual(this)"
+              class="item-price w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          </div>
+        </div>
+      `;
+
+      container.appendChild(row);
+      renumberBollaRows();
+    }
+
+    function removeBollaItemRow(btn) {
+      const container = document.getElementById('bolla-items-container');
+      if (container.children.length <= 1) {
+        showToast('至少保留一行明细', 'info');
+        return;
+      }
+      btn.closest('.bolla-item-row')?.remove();
+      renumberBollaRows();
+    }
+
+    function renumberBollaRows() {
+      document.querySelectorAll('#bolla-items-container .bolla-item-row').forEach((row, i) => {
+        const lbl = row.querySelector('.row-num-label');
+        if (lbl) lbl.textContent = `第 ${i + 1} 行`;
+      });
+    }
+
+    function triggerTripletPriceLookup(el) {
+      const row = el?.closest('.bolla-item-row');
+      if (!row) return;
+      const clientId = document.getElementById('bolla-client').value;
+      const code = row.querySelector('.item-code')?.value || '';
+      const desc = row.querySelector('.item-desc')?.value || '';
+      const priceInput = row.querySelector('.item-price');
+      const tag = row.querySelector('.auto-price-tag');
+      if (!priceInput) return;
+
+      if (priceInput.value !== '' && row.dataset.autoPrice !== '1') return;
+
+      const foundPrice = getRememberedTripletPrice(clientId, code, desc);
+      if (foundPrice !== null) {
+        priceInput.value = Number(foundPrice).toFixed(2);
+        row.dataset.autoPrice = '1';
+        tag?.classList.remove('hidden');
+      } else if (row.dataset.autoPrice === '1') {
+        priceInput.value = '';
+        row.dataset.autoPrice = '0';
+        tag?.classList.add('hidden');
+      }
+    }
+
+    function markPriceManual(priceEl) {
+      const row = priceEl?.closest('.bolla-item-row');
+      if (!row) return;
+      row.dataset.autoPrice = '0';
+      row.querySelector('.auto-price-tag')?.classList.add('hidden');
+    }
+
+    // 仅收集当前选定客户历史开过的款号
+    function getHistoricalModelCodes(clientId, query) {
+      if (!clientId) return [];
+      const q = (query || '').trim().toLowerCase();
+      const clientMap = new Map();
+
+      const addCandidate = (rawCode, rawDesc) => {
+        const code = (rawCode || '').trim();
+        if (!code) return;
+        const key = code.toLowerCase();
+        if (!clientMap.has(key)) {
+          clientMap.set(key, { code, desc: (rawDesc || '').trim() });
+        }
+      };
+
+      (state.bolle || []).forEach(b => {
+        if (b.clientId === clientId) {
+          (b.items || []).forEach(it => addCandidate(it.code, it.desc));
+        }
+      });
+
+      (state.fatture || []).forEach(f => {
+        if (f.clientId === clientId) {
+          (f.items || []).forEach(it => addCandidate(it.code, it.desc));
+        }
+      });
+
+      // 兼容从当前客户的单价记忆中提取款号
+      const clientPrefix = `${clientId}||`;
+      Object.keys(state.priceMemory || {}).forEach(k => {
+        if (k.startsWith(clientPrefix)) {
+          const parts = k.split('||');
+          if (parts[1]) addCandidate(parts[1].toUpperCase(), parts[2] || '');
+        }
+      });
+
+      const list = Array.from(clientMap.values());
+      const filtered = q
+        ? list.filter(item => item.code.toLowerCase().includes(q))
+        : list;
+
+      if (q) {
+        filtered.sort((a, b) => {
+          const aStarts = a.code.toLowerCase().startsWith(q) ? 0 : 1;
+          const bStarts = b.code.toLowerCase().startsWith(q) ? 0 : 1;
+          if (aStarts !== bStarts) return aStarts - bStarts;
+          return a.code.localeCompare(b.code);
+        });
+      }
+
+      return filtered.slice(0, 10);
+    }
+
+    function renderModelCodeDropdown(inputEl) {
+      const wrap = inputEl?.parentElement;
+      const box = wrap?.querySelector('.code-suggestions');
+      if (!box) return;
+
+      const clientId = document.getElementById('bolla-client')?.value || '';
+      const matches = getHistoricalModelCodes(clientId, inputEl.value);
+
+      if (matches.length === 0) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map(m => `
+        <button type="button"
+          onmousedown="selectSuggestedModelCode(event, this, '${esc(m.code)}')"
+          class="w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 flex items-center justify-between gap-3 border-b border-slate-100 last:border-b-0">
+          <span class="font-bold text-slate-900 whitespace-nowrap">${esc(m.code)}</span>
+          ${m.desc ? `<span class="text-[11px] text-slate-400 truncate">${esc(m.desc)}</span>` : ''}
+        </button>
+      `).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    function onModelCodeInput(inputEl) {
+      renderModelCodeDropdown(inputEl);
+      triggerTripletPriceLookup(inputEl);
+    }
+
+    function showModelCodeSuggestions(inputEl) {
+      renderModelCodeDropdown(inputEl);
+    }
+
+    function hideModelCodeSuggestionsDelayed(inputEl) {
+      setTimeout(() => {
+        const box = inputEl?.parentElement?.querySelector('.code-suggestions');
+        if (box) box.classList.add('hidden');
+      }, 150);
+    }
+
+    function selectSuggestedModelCode(event, btnEl, code) {
+      event.preventDefault();
+      const box = btnEl?.closest('.code-suggestions');
+      const inputEl = box?.parentElement?.querySelector('.item-code');
+      if (!inputEl) return;
+      inputEl.value = code;
+      if (box) box.classList.add('hidden');
+      triggerTripletPriceLookup(inputEl);
+    }
+
+    function saveBolla(event) {
+      event.preventDefault();
+      if (state.clients.length === 0) {
+        showToast('请先在“客户档案”添加客户', 'error');
+        return;
+      }
+
+      const editId = document.getElementById('bolla-edit-id').value;
+      const number = document.getElementById('bolla-number').value.trim();
+      const date = document.getElementById('bolla-date').value;
+      const clientId = document.getElementById('bolla-client').value;
+      const causale = document.getElementById('bolla-causale').value.trim();
+      const aspetto = document.getElementById('bolla-aspetto').value.trim();
+      const colli = document.getElementById('bolla-colli').value.trim();
+      const trasporto = document.getElementById('bolla-trasporto').value.trim();
+      const notes = document.getElementById('bolla-notes').value.trim();
+
+      const items = [];
+      let hasInvalidQty = false;
+      document.querySelectorAll('#bolla-items-container .bolla-item-row').forEach(row => {
+        const code = row.querySelector('.item-code')?.value.trim() || '';
+        const desc = row.querySelector('.item-desc')?.value.trim() || '';
+        const rawQty = row.querySelector('.item-qty')?.value;
+        const qty = parseFloat(rawQty);
+        const rawPrice = row.querySelector('.item-price')?.value;
+        const price = (rawPrice !== '' && rawPrice !== null) ? parseFloat(rawPrice) : null;
+
+        if (code || desc || (rawQty !== '' && rawQty !== null)) {
+          if (isNaN(qty) || qty <= 0) {
+            hasInvalidQty = true;
+            return;
+          }
+          items.push({ code, desc, qty, price });
+          if (price !== null && !isNaN(price) && price > 0) {
+            rememberTripletPrice(clientId, code, desc, price);
+          }
+        }
+      });
+
+      if (hasInvalidQty) {
+        showToast('Bolla 明细数量必须大于 0，不能为 0', 'error');
+        return;
+      }
+
+      if (items.length === 0) {
+        showToast('请填写至少一行送货明细', 'error');
+        return;
+      }
+
+      if (editId) {
+        const target = state.bolle.find(b => b.id === editId);
+        if (target) {
+          Object.assign(target, { number, date, clientId, causale, aspetto, colli, trasporto, notes, items });
+        }
+        showToast(`Bolla N° ${number} 修改已保存`);
+        saveState();
+        resetBollaForm();
+        renderBolleList();
+        return target ? target.id : null;
+      } else {
+        const newId = 'bol_' + Date.now();
+        state.bolle.unshift({
+          id: newId,
+          number,
+          date,
+          clientId,
+          causale,
+          aspetto,
+          colli,
+          trasporto,
+          notes,
+          billed: false,
+          fatturaId: null,
+          items
+        });
+        showToast(`已保存 Bolla N° ${number}`);
+        saveState();
+        resetBollaForm();
+        renderBolleList();
+        return newId;
+      }
+    }
+
+    function saveAndPrintBolla() {
+      const form = document.getElementById('bolla-form');
+      if (form && !form.reportValidity()) return;
+      const savedId = saveBolla({ preventDefault() {} });
+      if (savedId) {
+        setTimeout(() => printBollaA4(savedId), 120);
+      }
+    }
+
+    // ---------------- 已开 Bolla 列表（仅查看 / 修改 / 打印 A4） ----------------
+    function renderBolleList() {
+      const searchQuery = (document.getElementById('search-bolla-input')?.value || '').trim().toLowerCase();
+      const cliFilter = document.getElementById('filter-bolla-client').value;
+      const statusFilter = document.getElementById('filter-bolla-status').value;
+
+      const list = state.bolle.filter(b => {
+        if (cliFilter && b.clientId !== cliFilter) return false;
+        if (statusFilter === 'unbilled' && b.billed) return false;
+        if (statusFilter === 'billed' && !b.billed) return false;
+        if (searchQuery) {
+          const clientName = (getClient(b.clientId)?.name || '').toLowerCase();
+          const numMatch = String(b.number || '').toLowerCase().includes(searchQuery);
+          const dateMatch = String(b.date || '').toLowerCase().includes(searchQuery) || formatDateIT(b.date).toLowerCase().includes(searchQuery);
+          const clientMatch = clientName.includes(searchQuery);
+          const itemMatch = (b.items || []).some(it =>
+            String(it.code || '').toLowerCase().includes(searchQuery) ||
+            String(it.desc || '').toLowerCase().includes(searchQuery)
+          );
+          if (!numMatch && !dateMatch && !clientMatch && !itemMatch) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('bolle-list-container');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">暂无符合条件的 Bolla 记录</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const client = getClient(b.clientId);
+        const linkedFat = b.fatturaId ? state.fatture.find(f => f.id === b.fatturaId) : null;
+        const badge = b.billed
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">已开票 ${linkedFat ? 'Fatt. ' + esc(linkedFat.number) : ''}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">待开票</span>`;
+
+        const itemsPreview = (b.items || []).map(it =>
+          `<span class="inline-block bg-slate-100 text-slate-700 rounded-md px-2 py-0.5 text-[11px] mr-1 mb-1">${esc(it.code || '-')} · ${esc(it.desc || '')} × ${it.qty}</span>`
+        ).join('');
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 transition space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-slate-900">Bolla N° ${esc(b.number)}</span>
+                  <span class="text-xs text-slate-500">${formatDateIT(b.date)}</span>
+                  ${badge}
+                </div>
+                <div class="text-xs font-semibold text-slate-700 mt-0.5">${esc(client?.name || '未知客户')}</div>
+              </div>
+
+              <!-- 仅保留：查看、修改、打印 A4 -->
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openBollaViewModal('${b.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                  查看
+                </button>
+                <button type="button" onclick="startEditBolla('${b.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">
+                  修改
+                </button>
+                <button type="button" onclick="printBollaA4('${b.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                  打印 A4
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-0.5">${itemsPreview}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBollaViewModal(bollaId) {
+      const b = state.bolle.find(x => x.id === bollaId);
+      if (!b) return;
+      const client = getClient(b.clientId);
+      const linkedFat = b.fatturaId ? state.fatture.find(f => f.id === b.fatturaId) : null;
+
+      document.getElementById('view-bolla-title').textContent = `Bolla N° ${b.number}`;
+      document.getElementById('view-bolla-sub').textContent = `${formatDateIT(b.date)} · ${client?.name || '未知客户'}`;
+
+      const rowsHtml = (b.items || []).map((it, idx) => `
+        <tr class="border-b border-slate-100">
+          <td class="py-2 px-2.5 text-slate-400 text-xs">${idx + 1}</td>
+          <td class="py-2 px-2.5 font-bold text-slate-800 text-xs">${esc(it.code || '-')}</td>
+          <td class="py-2 px-2.5 text-slate-700 text-xs">${esc(it.desc || '-')}</td>
+          <td class="py-2 px-2.5 text-right font-bold text-slate-900 text-xs">${Number(it.qty || 0).toLocaleString('it-IT')}</td>
+          <td class="py-2 px-2.5 text-right text-slate-600 text-xs">${(it.price !== null && it.price !== undefined && it.price !== '') ? '€ ' + formatEur(it.price) : '-'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('view-bolla-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-400 block">状态</span>
+            <strong class="${b.billed ? 'text-emerald-700' : 'text-amber-700'}">
+              ${b.billed ? `已开票 (${linkedFat ? 'Fatt. ' + esc(linkedFat.number) : '已关联'})` : '待开票'}
+            </strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">运输原因</span>
+            <strong class="text-slate-800">${esc(b.causale || '-')}</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">件数 / 外包装</span>
+            <strong class="text-slate-800">${esc(b.colli || '-')} · ${esc(b.aspetto || '-')}</strong>
+          </div>
+          ${b.notes ? `<div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">备注</span><span class="text-slate-800">${esc(b.notes)}</span></div>` : ''}
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <th class="py-2 px-2.5 w-10">#</th>
+                <th class="py-2 px-2.5">款号</th>
+                <th class="py-2 px-2.5">工序</th>
+                <th class="py-2 px-2.5 text-right">数量</th>
+                <th class="py-2 px-2.5 text-right">记忆单价</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('view-bolla-edit-btn').onclick = () => {
+        closeBollaViewModal();
+        startEditBolla(b.id);
+      };
+      document.getElementById('view-bolla-print-btn').onclick = () => {
+        printBollaA4(b.id);
+      };
+
+      document.getElementById('bolla-view-modal').classList.remove('hidden');
+    }
+
+    function closeBollaViewModal() {
+      document.getElementById('bolla-view-modal').classList.add('hidden');
+    }
+
+    // ---------------- Bolla A4 打印（隐藏单价、金额，且底部无总数量合计行） ----------------
+    function printBollaA4(bollaId) {
+      const b = state.bolle.find(x => x.id === bollaId);
+      if (!b) return;
+      const client = getClient(b.clientId) || {};
+      const s = state.settings;
+
+      const items = b.items || [];
+      const minRows = 13;
+      const padded = [...items];
+      while (padded.length < minRows) padded.push({ code: '', desc: '', qty: '' });
+
+      const rowsHtml = padded.map((it, i) => `
+        <tr style="height:26px; border-bottom:1px solid #d4d4d4;">
+          <td style="border-left:1px solid #000000; border-right:1px solid #000000; padding:3px 7px; text-align:center; font-size:11.5px; color:#000000;">${(it.code || it.desc || it.qty) ? i + 1 : '&nbsp;'}</td>
+          <td style="border-right:1px solid #000000; padding:3px 7px; font-weight:700; font-size:11.5px; color:#000000;">${esc(it.code || '')}</td>
+          <td style="border-right:1px solid #000000; padding:3px 7px; font-size:11.5px; color:#000000;">${esc(it.desc || '')}</td>
+          <td style="border-right:1px solid #000000; padding:3px 7px; text-align:right; font-weight:700; font-size:11.5px; color:#000000;">${(it.qty !== '' && it.qty !== null && it.qty !== undefined) ? Number(it.qty).toLocaleString('it-IT') : ''}</td>
+        </tr>
+      `).join('');
+
+      const destAddress = (client.destinazione && client.destinazione.trim())
+        ? client.destinazione
+        : (client.address || '');
+
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = `
+        <div style="font-family:'Inter', Arial, sans-serif; color:#000000; background:#ffffff; max-width:190mm; height:277mm; margin:0 auto; padding:2mm 0; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <!-- 抬头与收货方（纯白底黑框省墨排版） -->
+            <div style="display:flex; justify-content:space-between; gap:14px; border-bottom:1.5px solid #000000; padding-bottom:10px; margin-bottom:10px;">
+              <div style="width:52%;">
+                <div style="font-size:16px; font-weight:800; color:#000000;">${esc(s.name)}</div>
+                <div style="font-size:11px; color:#000000; margin-top:4px; line-height:1.45;">
+                  ${esc(s.street)} - ${esc(s.cap)} ${esc(s.city)} (${esc(s.prov)})<br/>
+                  P.IVA: <strong>${esc(s.piva)}</strong> · C.F.: ${esc(s.cf)}<br/>
+                  ${esc(s.phone)}
+                </div>
+              </div>
+              <div style="width:45%; border:1px solid #000000; border-radius:4px; padding:8px 10px; background:#ffffff;">
+                <div style="font-size:9.5px; font-weight:700; text-transform:uppercase; color:#000000;">Spett.le / Destinatario</div>
+                <div style="font-size:13.5px; font-weight:800; color:#000000; margin-top:2px;">${esc(client.name || '')}</div>
+                <div style="font-size:11px; color:#000000; margin-top:2px; line-height:1.4;">
+                  ${esc(client.address || '')}<br/>
+                  P.IVA: <strong>${esc(client.piva || '')}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 单据编号与送货目的地 -->
+            <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:10px;">
+              <div style="width:54%; border:1px solid #000000; border-radius:4px; padding:7px 10px; background:#ffffff;">
+                <div style="font-size:10px; font-weight:700; color:#000000; text-transform:uppercase;">Documento di Trasporto (D.D.T.)</div>
+                <div style="font-size:13px; font-weight:800; color:#000000; margin-top:2px;">N° ${esc(b.number)} &nbsp;&nbsp; del &nbsp;&nbsp; ${formatDateIT(b.date)}</div>
+                <div style="font-size:10px; color:#000000; margin-top:1px;">D.P.R. 14/08/1996 n. 472</div>
+              </div>
+              <div style="width:44%; border:1px solid #000000; border-radius:4px; padding:7px 10px; background:#ffffff;">
+                <div style="font-size:9.5px; font-weight:700; color:#000000; text-transform:uppercase;">Luogo di Destinazione</div>
+                <div style="font-size:11px; color:#000000; margin-top:2px; line-height:1.35;">${esc(destAddress || 'Idem')}</div>
+              </div>
+            </div>
+
+            <!-- 明细表格（纯白底黑线，省墨清晰） -->
+            <table style="width:100%; border-collapse:collapse; border-top:1.5px solid #000000; border-bottom:1.5px solid #000000; margin-bottom:10px;">
+              <thead>
+                <tr style="background:#ffffff; border-bottom:1.5px solid #000000; font-size:10.5px; text-transform:uppercase; color:#000000;">
+                  <th style="border-left:1px solid #000000; border-right:1px solid #000000; padding:6px 7px; width:42px; text-align:center;">Riga</th>
+                  <th style="border-right:1px solid #000000; padding:6px 7px; width:145px; text-align:left;">Articolo / Modello</th>
+                  <th style="border-right:1px solid #000000; padding:6px 7px; text-align:left;">Descrizione Lavorazione</th>
+                  <th style="border-right:1px solid #000000; padding:6px 7px; width:105px; text-align:right;">Quantità (Paia)</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <!-- 运输与件数 -->
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px; border:1px solid #000000; border-radius:4px; padding:7px 10px; font-size:10.5px; color:#000000; background:#ffffff; margin-bottom:10px;">
+              <div><strong>Causale Trasporto:</strong><br/>${esc(b.causale || 'C/Lavorazione')}</div>
+              <div><strong>Aspetto Esteriore:</strong><br/>${esc(b.aspetto || 'Scatole')}</div>
+              <div><strong>N° Colli:</strong><br/>${esc(b.colli || '-')}</div>
+              <div><strong>Trasporto a cura:</strong><br/>${esc(b.trasporto || 'Mittente')}</div>
+            </div>
+
+            ${b.notes ? `<div style="border:1px solid #000000; border-radius:4px; padding:6px 10px; font-size:10.5px; color:#000000; background:#ffffff; margin-bottom:10px;"><strong>Annotazioni:</strong> ${esc(b.notes)}</div>` : ''}
+          </div>
+
+          <!-- 签名栏（固定贴齐 A4 页面最底部） -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:auto; font-size:10.5px; color:#000000;">
+            <div style="border:1px solid #000000; border-radius:4px; padding:8px 10px; height:58px; background:#ffffff;">
+              <strong>Firma Conducente / Vettore:</strong>
+            </div>
+            <div style="border:1px solid #000000; border-radius:4px; padding:8px 10px; height:58px; background:#ffffff;">
+              <strong>Firma Destinatario per ricevuta:</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      printArea.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        printArea.classList.add('hidden');
+      }, 80);
+    }
+
+    // ---------------- 2. 月底合并开 FATTURA DIFFERITA (TD24) ----------------
+    function getNextFatturaNumber() {
+      const year = new Date().getFullYear();
+      const nums = state.fatture
+        .map(f => parseInt(String(f.number).split('/')[0].replace(/\D/g, ''), 10))
+        .filter(n => !isNaN(n));
+      const maxNum = nums.length ? Math.max(...nums) : 0;
+      return `${String(maxNum + 1).padStart(3, '0')}/${year}`;
+    }
+
+    function getLastDayOfPreviousMonthISO() {
+      const now = new Date();
+      const lastDayPrevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      const y = lastDayPrevMonth.getFullYear();
+      const m = String(lastDayPrevMonth.getMonth() + 1).padStart(2, '0');
+      const d = String(lastDayPrevMonth.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function initFatturaTab() {
+      refreshClientSelects();
+      const cliWithUnbilled = state.clients.find(c => state.bolle.some(b => !b.billed && b.clientId === c.id));
+      if (cliWithUnbilled) {
+        document.getElementById('fat-client-select').value = cliWithUnbilled.id;
+      }
+      document.getElementById('fat-number').value = getNextFatturaNumber();
+      document.getElementById('fat-date').value = getLastDayOfPreviousMonthISO();
+      document.getElementById('fat-vat-mode').value = state.settings.vatMode || '22';
+      loadUnbilledBolleForFattura();
+    }
+
+    function loadUnbilledBolleForFattura() {
+      const clientId = document.getElementById('fat-client-select').value;
+      const fatDate = document.getElementById('fat-date')?.value || '';
+      const unbilled = state.bolle.filter(b => b.clientId === clientId && !b.billed);
+      const box = document.getElementById('fat-bolle-checklist');
+
+      if (unbilled.length === 0) {
+        box.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3 text-center">该客户暂无待开票的 Bolla</div>`;
+        document.getElementById('fat-items-tbody').innerHTML = '';
+        recalcFatturaTotals();
+        return;
+      }
+
+      box.innerHTML = unbilled.map(b => {
+        const paia = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
+        const shouldCheck = !fatDate || !b.date || b.date <= fatDate;
+        return `
+          <label class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer hover:border-indigo-300">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" class="fat-bolla-cb rounded text-indigo-600" value="${b.id}" ${shouldCheck ? 'checked' : ''} onchange="rebuildFatturaMergeTable()" />
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">DDT N° ${esc(b.number)}</div>
+                <div class="text-[11px] text-slate-500">${formatDateIT(b.date)}</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-indigo-700">${paia.toLocaleString('it-IT')} paia</span>
+          </label>
+        `;
+      }).join('');
+
+      rebuildFatturaMergeTable();
+    }
+
+    function toggleAllFatturaBolle() {
+      const cbs = Array.from(document.querySelectorAll('.fat-bolla-cb'));
+      if (!cbs.length) return;
+      const allChecked = cbs.every(c => c.checked);
+      cbs.forEach(c => { c.checked = !allChecked; });
+      rebuildFatturaMergeTable();
+    }
+
+    function rebuildFatturaMergeTable() {
+      const clientId = document.getElementById('fat-client-select').value;
+      const selectedIds = Array.from(document.querySelectorAll('.fat-bolla-cb:checked')).map(c => c.value);
+      const tbody = document.getElementById('fat-items-tbody');
+
+      if (selectedIds.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-400">请至少勾选一张待开票 Bolla</td></tr>`;
+        recalcFatturaTotals();
+        return;
+      }
+
+      const lines = [];
+      const groupMap = new Map();
+
+      selectedIds.forEach(id => {
+        const b = state.bolle.find(x => x.id === id);
+        if (!b) return;
+        (b.items || []).forEach(it => {
+          const code = (it.code || '').trim();
+          const desc = (it.desc || '').trim();
+          const qty = Number(it.qty) || 0;
+          let price = (it.price !== null && it.price !== undefined && it.price !== '') ? Number(it.price) : null;
+          if (price === null || isNaN(price) || price <= 0) {
+            price = getRememberedTripletPrice(clientId, code, desc);
+          }
+
+          // 按“款号 + 工序”合并相同款号数量
+          const groupKey = `${code.toLowerCase()}||${desc.toLowerCase()}`;
+          if (groupMap.has(groupKey)) {
+            const existing = groupMap.get(groupKey);
+            existing.qty += qty;
+            if (!existing.bollaRefs.some(r => r.id === b.id)) {
+              existing.bollaRefs.push({ id: b.id, number: b.number, date: b.date });
+            }
+            if ((existing.price === '' || existing.price === null) && price !== null && !isNaN(price)) {
+              existing.price = Number(price);
+            }
+          } else {
+            const entry = {
+              bollaRefs: [{ id: b.id, number: b.number, date: b.date }],
+              code,
+              desc,
+              qty,
+              price: (price !== null && !isNaN(price)) ? Number(price) : ''
+            };
+            groupMap.set(groupKey, entry);
+            lines.push(entry);
+          }
+        });
+      });
+
+      tbody.innerHTML = lines.map(l => {
+        const sub = l.price !== '' ? l.qty * Number(l.price) : 0;
+        const ddtNumsText = l.bollaRefs.map(r => r.number).join(', ');
+        const ddtNumsJson = esc(JSON.stringify(l.bollaRefs));
+        return `
+          <tr class="fat-merge-row" data-bolla-refs="${ddtNumsJson}" data-bolla-num="${esc(ddtNumsText)}" data-bolla-date="${l.bollaRefs[0]?.date || ''}">
+            <td class="py-2 px-2.5 text-slate-500 text-[11px] leading-snug">DDT ${esc(ddtNumsText)}</td>
+            <td class="py-2 px-2.5 min-w-[160px]"><input type="text" value="${esc(l.code)}" class="fm-code w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs font-bold" /></td>
+            <td class="py-2 px-2.5 min-w-[190px]"><input type="text" value="${esc(l.desc)}" class="fm-desc w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs" /></td>
+            <td class="py-2 px-2.5 text-right"><input type="number" step="0.01" value="${l.qty}" oninput="recalcFatturaTotals()" class="fm-qty w-16 text-right border border-slate-200 rounded px-2 py-1.5 text-xs font-bold" /></td>
+            <td class="py-2 px-2.5 text-right"><input type="number" step="0.01" min="0" value="${l.price !== '' ? Number(l.price).toFixed(2) : ''}" placeholder="0.00" oninput="recalcFatturaTotals()" class="fm-price w-20 text-right border border-indigo-300 rounded px-2 py-1.5 text-xs font-bold bg-indigo-50/40" /></td>
+            <td class="py-2 px-2.5 text-right font-extrabold text-slate-800 whitespace-nowrap fm-sub">€ ${formatEur(sub)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      recalcFatturaTotals();
+    }
+
+    function recalcFatturaTotals() {
+      let imponibile = 0;
+      document.querySelectorAll('#fat-items-tbody .fat-merge-row').forEach(row => {
+        const qty = parseFloat(row.querySelector('.fm-qty')?.value) || 0;
+        const price = parseFloat(row.querySelector('.fm-price')?.value) || 0;
+        const sub = qty * price;
+        imponibile += sub;
+        const cell = row.querySelector('.fm-sub');
+        if (cell) cell.textContent = `€ ${formatEur(sub)}`;
+      });
+
+      const vatMode = document.getElementById('fat-vat-mode').value;
+      const vatRate = vatMode === '22' ? 22 : 0;
+      const ivaAmount = imponibile * (vatRate / 100);
+      const totale = imponibile + ivaAmount;
+
+      document.getElementById('fat-sum-imponibile').textContent = `€ ${formatEur(imponibile)}`;
+      document.getElementById('fat-sum-iva').textContent = `€ ${formatEur(ivaAmount)}`;
+      document.getElementById('fat-sum-totale').textContent = `€ ${formatEur(totale)}`;
+    }
+
+    function generateFatturaTD24() {
+      const clientId = document.getElementById('fat-client-select').value;
+      const number = document.getElementById('fat-number').value.trim();
+      const date = document.getElementById('fat-date').value;
+      const vatMode = document.getElementById('fat-vat-mode').value;
+      const selectedBollaIds = Array.from(document.querySelectorAll('.fat-bolla-cb:checked')).map(c => c.value);
+
+      if (!clientId || !number || !date) {
+        showToast('请确认客户、发票编号和日期', 'error');
+        return;
+      }
+      if (selectedBollaIds.length === 0) {
+        showToast('请至少勾选一张待开票 Bolla', 'error');
+        return;
+      }
+
+      const items = [];
+      let imponibile = 0;
+      let hasZeroPrice = false;
+
+      document.querySelectorAll('#fat-items-tbody .fat-merge-row').forEach(row => {
+        const bollaNumber = row.dataset.bollaNum || '';
+        const bollaDate = row.dataset.bollaDate || '';
+        let bollaRefs = [];
+        try {
+          bollaRefs = JSON.parse(row.dataset.bollaRefs || '[]');
+        } catch (e) {
+          bollaRefs = bollaNumber ? [{ number: bollaNumber, date: bollaDate }] : [];
+        }
+        const code = row.querySelector('.fm-code')?.value.trim() || '';
+        const desc = row.querySelector('.fm-desc')?.value.trim() || '';
+        const qty = parseFloat(row.querySelector('.fm-qty')?.value) || 0;
+        const rawPrice = row.querySelector('.fm-price')?.value;
+        const price = (rawPrice === '' || rawPrice === null || rawPrice === undefined) ? NaN : parseFloat(rawPrice);
+
+        if (isNaN(price) || price <= 0) {
+          hasZeroPrice = true;
+        }
+
+        const safePrice = isNaN(price) ? 0 : price;
+        const amount = qty * safePrice;
+        imponibile += amount;
+
+        if (safePrice > 0) {
+          rememberTripletPrice(clientId, code, desc, safePrice);
+        }
+
+        items.push({ bollaNumber, bollaDate, bollaRefs, code, desc, qty, price: safePrice, amount });
+      });
+
+      if (hasZeroPrice) {
+        showToast('存在单价为 0 或未填写的明细，不能生成 Fattura', 'error');
+        return;
+      }
+
+      const vatRate = vatMode === '22' ? 22 : 0;
+      const ivaAmount = imponibile * (vatRate / 100);
+      const totale = imponibile + ivaAmount;
+      const fatturaId = 'fat_' + Date.now();
+
+      const bollaRefs = selectedBollaIds.map(id => {
+        const b = state.bolle.find(x => x.id === id);
+        if (b) {
+          b.billed = true;
+          b.fatturaId = fatturaId;
+          return { id: b.id, number: b.number, date: b.date };
+        }
+        return null;
+      }).filter(Boolean);
+
+      state.fatture.unshift({
+        id: fatturaId,
+        number,
+        date,
+        clientId,
+        bollaRefs,
+        items,
+        vatMode,
+        vatRate,
+        imponibile,
+        ivaAmount,
+        totale
+      });
+
+      saveState();
+      initFatturaTab();
+      renderFattureList();
+      renderBolleList();
+      showToast(`已生成 Fattura TD24 N° ${number}`);
+    }
+
+    // ---------------- 已开 Fattura 列表、XML 导出与单页 A4 打印 ----------------
+    function renderFattureList() {
+      const container = document.getElementById('fatture-list-container');
+      if (state.fatture.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">暂无已开具的 Fattura 记录</div>`;
+        return;
+      }
+
+      container.innerHTML = state.fatture.map(f => {
+        const client = getClient(f.clientId);
+        const ddtList = (f.bollaRefs || []).map(r => `DDT ${esc(r.number)}`).join(', ');
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">Fattura N° ${esc(f.number)}</span>
+                <span class="text-xs text-slate-500">${formatDateIT(f.date)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">TD24</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-700">${esc(client?.name || '未知客户')}</div>
+              <div class="text-[11px] text-slate-500">关联送货单: ${ddtList || '-'} · 含税总计: <strong class="text-slate-900">€ ${formatEur(f.totale)}</strong></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openFatturaViewModal('${f.id}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                查看
+              </button>
+              <button type="button" onclick="downloadFatturaXml('${f.id}')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                下载 XML
+              </button>
+              <button type="button" onclick="printFatturaA4('${f.id}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                打印 A4
+              </button>
+              <button type="button" onclick="deleteFattura('${f.id}')"
+                class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                删除
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteFattura(fatturaId) {
+      const f = state.fatture.find(x => x.id === fatturaId);
+      if (!f) return;
+
+      openConfirmModal(
+        '删除 Fattura',
+        `确定要删除 Fattura N° ${f.number} 吗？删除后，其关联的 Bolla 将自动恢复为“待开票”状态。`,
+        () => {
+          // 解除关联 Bolla 的已开票锁定
+          state.bolle.forEach(b => {
+            if (b.fatturaId === fatturaId || (f.bollaRefs || []).some(r => r.id === b.id)) {
+              b.billed = false;
+              b.fatturaId = null;
+            }
+          });
+
+          state.fatture = state.fatture.filter(x => x.id !== fatturaId);
+          saveState();
+          initFatturaTab();
+          renderFattureList();
+          renderBolleList();
+          showToast(`已删除 Fattura N° ${f.number}，关联 Bolla 已恢复待开票`);
+        }
+      );
+    }
+
+    function openFatturaViewModal(fatturaId) {
+      const f = state.fatture.find(x => x.id === fatturaId);
+      if (!f) return;
+      const client = getClient(f.clientId);
+
+      document.getElementById('view-fat-title').textContent = `Fattura TD24 · N° ${f.number}`;
+      document.getElementById('view-fat-sub').textContent = `${formatDateIT(f.date)} · ${client?.name || '未知客户'}`;
+
+      const rowsHtml = (f.items || []).map(it => `
+        <tr class="border-b border-slate-100 text-xs">
+          <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">DDT ${esc(it.bollaNumber || '-')}</td>
+          <td class="py-2 px-2.5 font-bold text-slate-800 min-w-[140px]">${esc(it.code || '-')}</td>
+          <td class="py-2 px-2.5 text-slate-700 min-w-[170px]">${esc(it.desc || '-')}</td>
+          <td class="py-2 px-2.5 text-right font-bold whitespace-nowrap">${Number(it.qty || 0).toLocaleString('it-IT')}</td>
+          <td class="py-2 px-2.5 text-right whitespace-nowrap">€ ${formatEur(it.price)}</td>
+          <td class="py-2 px-2.5 text-right font-extrabold text-slate-900 whitespace-nowrap">€ ${formatEur(it.amount)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('view-fat-body').innerHTML = `
+        <div class="border border-slate-200 rounded-xl overflow-x-auto">
+          <table class="w-full min-w-[580px] text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <th class="py-2 px-2.5 w-24">来源 DDT</th>
+                <th class="py-2 px-2.5 w-40">款号</th>
+                <th class="py-2 px-2.5 w-48">工序</th>
+                <th class="py-2 px-2.5 text-right">数量</th>
+                <th class="py-2 px-2.5 text-right">单价</th>
+                <th class="py-2 px-2.5 text-right">小计</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-right text-xs space-y-1">
+          <div>税前 Imponibile: <strong>€ ${formatEur(f.imponibile)}</strong></div>
+          <div>IVA (${f.vatRate}%): <strong>€ ${formatEur(f.ivaAmount)}</strong></div>
+          <div class="text-sm font-extrabold text-indigo-700">含税总计 Totale: € ${formatEur(f.totale)}</div>
+        </div>
+      `;
+
+      document.getElementById('view-fat-xml-btn').onclick = () => downloadFatturaXml(f.id);
+      document.getElementById('view-fat-print-btn').onclick = () => printFatturaA4(f.id);
+      document.getElementById('fattura-view-modal').classList.remove('hidden');
+    }
+
+    function closeFatturaViewModal() {
+      document.getElementById('fattura-view-modal').classList.add('hidden');
+    }
+
+    // 生成符合意大利 FatturaPA v1.2 规范的 TD24 XML 文件
+    function downloadFatturaXml(fatturaId) {
+      const f = state.fatture.find(x => x.id === fatturaId);
+      if (!f) return;
+      const client = getClient(f.clientId) || {};
+      const s = state.settings;
+
+      const progressivo = String(f.number).replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) || '00001';
+      const sdiCode = (client.sdi && client.sdi.trim().length === 7) ? client.sdi.trim().toUpperCase() : '0000000';
+      const pecNode = (sdiCode === '0000000' && client.pec)
+        ? `\n      <PECDestinatario>${xmlEsc(client.pec.trim())}</PECDestinatario>`
+        : '';
+
+      const clientAddrParts = (client.address || '').split(',');
+      const clientStreet = (clientAddrParts[0] || 'Via Sede Legale 1').trim();
+      const clientCapMatch = (client.address || '').match(/\b(\d{5})\b/);
+      const clientCap = clientCapMatch ? clientCapMatch[1] : '00000';
+      const clientProvMatch = (client.address || '').match(/\(([A-Za-z]{2})\)/);
+      const clientProv = clientProvMatch ? clientProvMatch[1].toUpperCase() : 'FM';
+      const clientCity = (clientAddrParts[1] || 'Comune')
+        .replace(/\b\d{5}\b/, '')
+        .replace(/\([A-Za-z]{2}\)/, '')
+        .trim() || 'Comune';
+
+      const isReverseCharge = f.vatMode === 'RC_N67';
+      const isEsente = f.vatMode === '0';
+      const aliquotaXml = f.vatRate === 22 ? '22.00' : '0.00';
+      const naturaXml = isReverseCharge
+        ? '\n        <Natura>N6.7</Natura>'
+        : isEsente
+          ? '\n        <Natura>N2.2</Natura>'
+          : '';
+      const rifNormativoXml = isReverseCharge
+        ? '\n        <RiferimentoNormativo>Inversione contabile art. 17 comma 6 lett. a-ter DPR 633/72</RiferimentoNormativo>'
+        : isEsente
+          ? '\n        <RiferimentoNormativo>Operazione non soggetta / esente IVA</RiferimentoNormativo>'
+          : '';
+
+      const lineeXml = (f.items || []).map((it, idx) => {
+        const descFull = `${it.code ? it.code + ' - ' : ''}${it.desc || 'Lavorazione'}`;
+        return `      <DettaglioLinee>
+        <NumeroLinea>${idx + 1}</NumeroLinea>
+        <Descrizione>${xmlEsc(descFull)}</Descrizione>
+        <Quantita>${Number(it.qty || 0).toFixed(2)}</Quantita>
+        <UnitaMisura>PA</UnitaMisura>
+        <PrezzoUnitario>${Number(it.price || 0).toFixed(2)}</PrezzoUnitario>
+        <PrezzoTotale>${Number(it.amount || 0).toFixed(2)}</PrezzoTotale>
+        <AliquotaIVA>${aliquotaXml}</AliquotaIVA>${naturaXml}
+      </DettaglioLinee>`;
+      }).join('\n');
+
+      // 关联每张 Bolla 的 DatiDDT 节点
+      const datiDdtXml = (f.bollaRefs || []).map(ref => {
+        const lineIndexes = [];
+        (f.items || []).forEach((it, idx) => {
+          const matched = Array.isArray(it.bollaRefs) && it.bollaRefs.length > 0
+            ? it.bollaRefs.some(r => String(r.number) === String(ref.number))
+            : String(it.bollaNumber) === String(ref.number);
+          if (matched) {
+            lineIndexes.push(`        <RiferimentoNumeroLinea>${idx + 1}</RiferimentoNumeroLinea>`);
+          }
+        });
+        return `      <DatiDDT>
+        <NumeroDDT>${xmlEsc(ref.number)}</NumeroDDT>
+        <DataDDT>${xmlEsc(ref.date)}</DataDDT>
+${lineIndexes.join('\n')}
+      </DatiDDT>`;
+      }).join('\n');
+
+      const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+<p:FatturaElettronica versione="FPR12" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FatturaElettronicaHeader>
+    <DatiTrasmissione>
+      <IdTrasmittente>
+        <IdPaese>IT</IdPaese>
+        <IdCodice>${xmlEsc((s.piva || '').replace(/\s+/g, ''))}</IdCodice>
+      </IdTrasmittente>
+      <ProgressivoInvio>${xmlEsc(progressivo)}</ProgressivoInvio>
+      <FormatoTrasmissione>FPR12</FormatoTrasmissione>
+      <CodiceDestinatario>${xmlEsc(sdiCode)}</CodiceDestinatario>${pecNode}
+    </DatiTrasmissione>
+    <CedentePrestatore>
+      <DatiAnagrafici>
+        <IdFiscaleIVA>
+          <IdPaese>IT</IdPaese>
+          <IdCodice>${xmlEsc((s.piva || '').replace(/\s+/g, ''))}</IdCodice>
+        </IdFiscaleIVA>
+        <CodiceFiscale>${xmlEsc((s.cf || s.piva || '').replace(/\s+/g, '').toUpperCase())}</CodiceFiscale>
+        <Anagrafica>
+          <Denominazione>${xmlEsc(s.name)}</Denominazione>
+        </Anagrafica>
+        <RegimeFiscale>RF01</RegimeFiscale>
+      </DatiAnagrafici>
+      <Sede>
+        <Indirizzo>${xmlEsc(s.street || 'Via Principale 1')}</Indirizzo>
+        <CAP>${xmlEsc(s.cap || '63812')}</CAP>
+        <Comune>${xmlEsc(s.city || 'Montegranaro')}</Comune>
+        <Provincia>${xmlEsc((s.prov || 'FM').toUpperCase())}</Provincia>
+        <Nazione>IT</Nazione>
+      </Sede>
+    </CedentePrestatore>
+    <CessionarioCommittente>
+      <DatiAnagrafici>
+        <IdFiscaleIVA>
+          <IdPaese>IT</IdPaese>
+          <IdCodice>${xmlEsc((client.piva || '').replace(/\s+/g, ''))}</IdCodice>
+        </IdFiscaleIVA>${client.cf ? `\n        <CodiceFiscale>${xmlEsc(client.cf.replace(/\s+/g, '').toUpperCase())}</CodiceFiscale>` : ''}
+        <Anagrafica>
+          <Denominazione>${xmlEsc(client.name || '')}</Denominazione>
+        </Anagrafica>
+      </DatiAnagrafici>
+      <Sede>
+        <Indirizzo>${xmlEsc(clientStreet)}</Indirizzo>
+        <CAP>${xmlEsc(clientCap)}</CAP>
+        <Comune>${xmlEsc(clientCity)}</Comune>
+        <Provincia>${xmlEsc(clientProv)}</Provincia>
+        <Nazione>IT</Nazione>
+      </Sede>
+    </CessionarioCommittente>
+  </FatturaElettronicaHeader>
+  <FatturaElettronicaBody>
+    <DatiGenerali>
+      <DatiGeneraliDocumento>
+        <TipoDocumento>TD24</TipoDocumento>
+        <Divisa>EUR</Divisa>
+        <Data>${xmlEsc(f.date)}</Data>
+        <Numero>${xmlEsc(f.number)}</Numero>
+        <ImportoTotaleDocumento>${Number(f.totale || 0).toFixed(2)}</ImportoTotaleDocumento>
+      </DatiGeneraliDocumento>
+${datiDdtXml}
+    </DatiGenerali>
+    <DatiBeniServizi>
+${lineeXml}
+      <DatiRiepilogo>
+        <AliquotaIVA>${aliquotaXml}</AliquotaIVA>${naturaXml}
+        <ImponibileImporto>${Number(f.imponibile || 0).toFixed(2)}</ImponibileImporto>
+        <Imposta>${Number(f.ivaAmount || 0).toFixed(2)}</Imposta>
+        <EsigibilitaIVA>I</EsigibilitaIVA>${rifNormativoXml}
+      </DatiRiepilogo>
+    </DatiBeniServizi>
+    <DatiPagamento>
+      <CondizioniPagamento>TP02</CondizioniPagamento>
+      <DettaglioPagamento>
+        <ModalitaPagamento>MP05</ModalitaPagamento>
+        <ImportoPagamento>${Number(f.totale || 0).toFixed(2)}</ImportoPagamento>
+        <IstitutoFinanziario>${xmlEsc(s.bank || '')}</IstitutoFinanziario>
+        <IBAN>${xmlEsc((s.iban || '').replace(/\s+/g, ''))}</IBAN>
+      </DettaglioPagamento>
+    </DatiPagamento>
+  </FatturaElettronicaBody>
+</p:FatturaElettronica>`;
+
+      const blob = new Blob([xmlContent], { type: 'application/xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeNum = String(f.number).replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.download = `IT${(s.piva || '00000000000').replace(/\s+/g, '')}_TD24_${safeNum}.xml`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已下载 FatturaPA XML (TD24 · N° ${f.number})`);
+    }
+
+    // ---------------- 单页紧凑 A4 打印 Fattura（绝不多出一张空白页） ----------------
+    function printFatturaA4(fatturaId) {
+      const f = state.fatture.find(x => x.id === fatturaId);
+      if (!f) return;
+      const client = getClient(f.clientId) || {};
+      const s = state.settings;
+      const items = f.items || [];
+
+      const rowCount = items.length;
+      const isDense = rowCount > 14;
+      const isCompact = rowCount > 9 && rowCount <= 14;
+      const pad = isDense ? '2.5px 5px' : isCompact ? '3.5px 6px' : '4.5px 7px';
+      const fSize = isDense ? '9px' : isCompact ? '9.5px' : '10px';
+      const targetMinRows = isDense ? rowCount : isCompact ? 12 : 10;
+      const fillerCount = Math.max(0, targetMinRows - rowCount);
+
+      const totalQty = items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+
+      const dataRows = items.map(it => {
+        const rifDdtLabel = Array.isArray(it.bollaRefs) && it.bollaRefs.length > 0
+          ? it.bollaRefs.map(r => `DDT ${esc(r.number)}`).join(', ')
+          : (it.bollaNumber ? `DDT ${esc(it.bollaNumber)}${it.bollaDate ? ' (' + formatDateIT(it.bollaDate).slice(0, 5) + ')' : ''}` : '-');
+        return `
+        <tr>
+          <td style="border-left:1px solid #cbd5e1; border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; color:#475569; line-height:1.25;">
+            ${rifDdtLabel}
+          </td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; font-weight:700; color:#0f172a; white-space:nowrap;">
+            ${esc(it.code || '-')}
+          </td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; color:#1e293b; line-height:1.25;">
+            ${esc(it.desc || '')}
+          </td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; text-align:right; font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap;">
+            ${Number(it.qty || 0).toLocaleString('it-IT')}
+          </td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;">
+            € ${formatEur(it.price)}
+          </td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:#0f172a; white-space:nowrap;">
+            € ${formatEur(it.amount)}
+          </td>
+        </tr>
+      `;
+      }).join('');
+
+      const fillerRows = Array.from({ length: fillerCount }).map(() => `
+        <tr>
+          <td style="border-left:1px solid #cbd5e1; border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad}; font-size:${fSize};">&nbsp;</td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad};"></td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad};"></td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad};"></td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad};"></td>
+          <td style="border-right:1px solid #cbd5e1; border-bottom:1px solid #f1f5f9; padding:${pad};"></td>
+        </tr>
+      `).join('');
+
+      const ddtRefsStr = (f.bollaRefs || []).map(r => `DDT N° ${esc(r.number)} (${formatDateIT(r.date)})`).join(' · ');
+      const vatNote = f.vatMode === 'RC_N67'
+        ? 'Inversione contabile ex art. 17, c. 6, lett. a-ter D.P.R. 633/72 (Natura N6.7)'
+        : f.vatMode === '0'
+          ? 'Operazione non soggetta / esente IVA (Natura N2.2)'
+          : 'IVA ordinaria 22% - Esigibilità immediata';
+
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = `
+        <div style="font-family:'Inter', Arial, sans-serif; color:#0f172a; background:#ffffff; max-width:190mm; margin:0 auto; padding:1mm 0; box-sizing:border-box;">
+          <!-- 抬头与收货方 -->
+          <div style="display:flex; justify-content:space-between; gap:14px; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:8px;">
+            <div style="width:52%;">
+              <div style="font-size:15px; font-weight:800; color:#0f172a;">${esc(s.name)}</div>
+              <div style="font-size:10.5px; color:#334155; margin-top:3px; line-height:1.4;">
+                ${esc(s.street)} - ${esc(s.cap)} ${esc(s.city)} (${esc(s.prov)})<br/>
+                P.IVA: <strong>${esc(s.piva)}</strong> · C.F.: ${esc(s.cf)}<br/>
+                ${esc(s.phone)} ${s.pec ? '· PEC: ' + esc(s.pec) : ''}
+              </div>
+            </div>
+            <div style="width:45%; border:1px solid #94a3b8; border-radius:6px; padding:7px 9px; background:#f8fafc;">
+              <div style="font-size:9px; font-weight:700; text-transform:uppercase; color:#64748b;">Spett.le / Cessionario Committente</div>
+              <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:2px;">${esc(client.name || '')}</div>
+              <div style="font-size:10.5px; color:#334155; margin-top:2px; line-height:1.35;">
+                ${esc(client.address || '')}<br/>
+                P.IVA: <strong>${esc(client.piva || '')}</strong> · SDI: <strong>${esc(client.sdi || '0000000')}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 发票信息栏 -->
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px; background:#f8fafc; margin-bottom:8px;">
+            <div>
+              <div style="font-size:9.5px; font-weight:700; color:#4f46e5; text-transform:uppercase;">Fattura Differita (Tipo Documento TD24)</div>
+              <div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:1px;">Fattura N° ${esc(f.number)} &nbsp;&nbsp; del &nbsp;&nbsp; ${formatDateIT(f.date)}</div>
+            </div>
+            <div style="text-align:right; font-size:10px; color:#475569; max-width:55%;">
+              <strong>Riferimento D.D.T.:</strong><br/>${ddtRefsStr || '-'}
+            </div>
+          </div>
+
+          <!-- 发票明细表 -->
+          <table style="width:100%; border-collapse:collapse; border-top:1.5px solid #0f172a; border-bottom:1.5px solid #0f172a; margin-bottom:8px;">
+            <thead>
+              <tr style="background:#f1f5f9; border-bottom:1.5px solid #0f172a; font-size:9.5px; text-transform:uppercase; color:#334155;">
+                <th style="border-left:1px solid #cbd5e1; border-right:1px solid #cbd5e1; padding:5px 6px; width:105px; text-align:left;">Rif. DDT</th>
+                <th style="border-right:1px solid #cbd5e1; padding:5px 6px; width:95px; text-align:left;">Modello</th>
+                <th style="border-right:1px solid #cbd5e1; padding:5px 6px; text-align:left;">Descrizione Lavorazione</th>
+                <th style="border-right:1px solid #cbd5e1; padding:5px 6px; width:65px; text-align:right;">Q.tà</th>
+                <th style="border-right:1px solid #cbd5e1; padding:5px 6px; width:75px; text-align:right;">Prezzo</th>
+                <th style="border-right:1px solid #cbd5e1; padding:5px 6px; width:85px; text-align:right;">Importo</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${dataRows}
+              ${fillerRows}
+            </tbody>
+            <tfoot>
+              <tr style="background:#f8fafc; border-top:1px solid #94a3b8; font-size:10px; font-weight:700;">
+                <td colspan="3" style="border-left:1px solid #cbd5e1; border-right:1px solid #cbd5e1; padding:5px 7px; text-align:right; color:#475569;">Totale Quantità (Paia):</td>
+                <td style="border-right:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-variant-numeric:tabular-nums;">${totalQty.toLocaleString('it-IT')}</td>
+                <td colspan="2" style="border-right:1px solid #cbd5e1; padding:5px 6px;"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- 底部付款方式与金额汇总 -->
+          <div style="display:flex; justify-content:space-between; gap:12px; align-items:stretch;">
+            <div style="width:56%; border:1px solid #cbd5e1; border-radius:6px; padding:7px 9px; font-size:10px; color:#334155; line-height:1.45;">
+              <div><strong>Modalità di Pagamento:</strong> ${esc(client.payment || 'Bonifico Bancario')}</div>
+              ${s.bank ? `<div><strong>Banca:</strong> ${esc(s.bank)}</div>` : ''}
+              ${s.iban ? `<div><strong>IBAN:</strong> <span style="font-family:monospace; font-weight:700;">${esc(s.iban)}</span></div>` : ''}
+              <div style="margin-top:4px; font-size:9.5px; color:#64748b;">${vatNote}</div>
+            </div>
+
+            <div style="width:41%; border:1.5px solid #0f172a; border-radius:6px; padding:7px 10px; background:#f8fafc; display:flex; flex-direction:column; justify-content:center; gap:4px; font-size:10.5px;">
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:#475569;">Totale Imponibile:</span>
+                <strong>€ ${formatEur(f.imponibile)}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:#475569;">IVA (${f.vatRate}%):</span>
+                <strong>€ ${formatEur(f.ivaAmount)}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-top:1px solid #94a3b8; padding-top:4px; margin-top:2px; font-size:12.5px; font-weight:800; color:#0f172a;">
+                <span>TOTALE FATTURA:</span>
+                <span>€ ${formatEur(f.totale)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      printArea.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        printArea.classList.add('hidden');
+      }, 80);
+    }
+
+    // ---------------- 3. 客户档案 CRUD ----------------
+    function renderClientsList() {
+      const box = document.getElementById('clients-list-container');
+      if (state.clients.length === 0) {
+        box.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">暂无客户，请点击右上角“+ 新增客户”</div>`;
+        return;
+      }
+
+      box.innerHTML = state.clients.map(c => {
+        const unbilled = state.bolle.filter(b => b.clientId === c.id && !b.billed).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-extrabold text-sm text-slate-900">${esc(c.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${unbilled > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}">
+                  待开票 ${unbilled}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">${esc(c.address || '未填写地址')}</p>
+              <div class="pt-1.5 text-xs text-slate-600 space-y-0.5">
+                <div>P.IVA: <strong class="text-slate-800">${esc(c.piva || '-')}</strong> · SDI: <strong class="text-slate-800">${esc(c.sdi || '0000000')}</strong></div>
+                <div>付款条件: <span class="text-slate-700">${esc(c.payment || '-')}</span></div>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex justify-end gap-2">
+              <button type="button" onclick="openClientModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">编辑</button>
+              <button type="button" onclick="deleteClient('${c.id}')" class="px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-bold">删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClientModal(clientId = null) {
+      if (clientId) {
+        const c = getClient(clientId);
+        if (!c) return;
+        document.getElementById('client-modal-title').textContent = '编辑客户档案';
+        document.getElementById('client-id').value = c.id;
+        document.getElementById('client-name').value = c.name || '';
+        document.getElementById('client-piva').value = c.piva || '';
+        document.getElementById('client-cf').value = c.cf || '';
+        document.getElementById('client-sdi').value = c.sdi || '';
+        document.getElementById('client-pec').value = c.pec || '';
+        document.getElementById('client-address').value = c.address || '';
+        document.getElementById('client-destinazione').value = c.destinazione || '';
+        document.getElementById('client-payment').value = c.payment || 'Bonifico Bancario 30 gg FM';
+      } else {
+        document.getElementById('client-modal-title').textContent = '新增客户';
+        document.getElementById('client-id').value = '';
+        document.getElementById('client-form').reset();
+        document.getElementById('client-payment').value = 'Bonifico Bancario 30 gg FM';
+      }
+      document.getElementById('client-modal').classList.remove('hidden');
+    }
+
+    function closeClientModal() {
+      document.getElementById('client-modal').classList.add('hidden');
+    }
+
+    function saveClient(event) {
+      event.preventDefault();
+      const id = document.getElementById('client-id').value;
+      const payload = {
+        name: document.getElementById('client-name').value.trim(),
+        piva: document.getElementById('client-piva').value.trim(),
+        cf: document.getElementById('client-cf').value.trim(),
+        sdi: document.getElementById('client-sdi').value.trim().toUpperCase(),
+        pec: document.getElementById('client-pec').value.trim(),
+        address: document.getElementById('client-address').value.trim(),
+        destinazione: document.getElementById('client-destinazione').value.trim(),
+        payment: document.getElementById('client-payment').value.trim()
+      };
+
+      if (id) {
+        const c = getClient(id);
+        if (c) Object.assign(c, payload);
+        showToast('客户档案已更新');
+      } else {
+        state.clients.push({ id: 'cli_' + Date.now(), ...payload });
+        showToast('新客户已添加');
+      }
+
+      saveState();
+      refreshClientSelects();
+      renderClientsList();
+      closeClientModal();
+    }
+
+    function deleteClient(clientId) {
+      const used = state.bolle.some(b => b.clientId === clientId) || state.fatture.some(f => f.clientId === clientId);
+      if (used) {
+        showToast('该客户已有历史单据，无法删除', 'error');
+        return;
+      }
+      openConfirmModal('删除客户', '确定要删除该客户档案吗？', () => {
+        state.clients = state.clients.filter(c => c.id !== clientId);
+        saveState();
+        refreshClientSelects();
+        renderClientsList();
+        showToast('客户已删除');
+      });
+    }
+
+    // ---------------- 4. 本厂设置与数据备份 ----------------
+    function populateSettingsForm() {
+      const s = state.settings;
+      document.getElementById('set-name').value = s.name || '';
+      document.getElementById('set-piva').value = s.piva || '';
+      document.getElementById('set-cf').value = s.cf || '';
+      document.getElementById('set-street').value = s.street || '';
+      document.getElementById('set-cap').value = s.cap || '';
+      document.getElementById('set-city').value = s.city || '';
+      document.getElementById('set-prov').value = s.prov || '';
+      document.getElementById('set-pec').value = s.pec || '';
+      document.getElementById('set-phone').value = s.phone || '';
+      document.getElementById('set-bank').value = s.bank || '';
+      document.getElementById('set-iban').value = s.iban || '';
+      document.getElementById('set-vat-mode').value = s.vatMode || '22';
+      document.getElementById('set-default-causale').value = s.defaultCausale || 'C/Lavorazione';
+      document.getElementById('set-default-trasporto').value = s.defaultTrasporto || 'Mittente';
+      document.getElementById('header-company-name').textContent = s.name || 'DITTA INDIVIDUALE';
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      state.settings = {
+        name: document.getElementById('set-name').value.trim(),
+        piva: document.getElementById('set-piva').value.trim(),
+        cf: document.getElementById('set-cf').value.trim(),
+        street: document.getElementById('set-street').value.trim(),
+        cap: document.getElementById('set-cap').value.trim(),
+        city: document.getElementById('set-city').value.trim(),
+        prov: document.getElementById('set-prov').value.trim().toUpperCase(),
+        pec: document.getElementById('set-pec').value.trim(),
+        phone: document.getElementById('set-phone').value.trim(),
+        bank: document.getElementById('set-bank').value.trim(),
+        iban: document.getElementById('set-iban').value.trim(),
+        vatMode: document.getElementById('set-vat-mode').value,
+        defaultCausale: document.getElementById('set-default-causale').value.trim(),
+        defaultTrasporto: document.getElementById('set-default-trasporto').value.trim()
+      };
+      saveState();
+      populateSettingsForm();
+      showToast('本厂设置已保存');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ditta-bolla-fattura-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出完整 JSON 备份');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          state = {
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            bolle: Array.isArray(parsed.bolle) ? parsed.bolle : [],
+            fatture: Array.isArray(parsed.fatture) ? parsed.fatture : [],
+            priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {}
+          };
+          saveState();
+          initApp();
+          showToast('备份已成功恢复');
+        } catch (err) {
+          showToast('备份文件格式错误', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportLedgerCsv() {
+      const headers = ['Tipo', 'Numero', 'Data', 'Cliente', 'Modello', 'Lavorazione', 'Quantita', 'PrezzoUnitario', 'Importo', 'Stato'];
+      const rows = [headers.join(',')];
+
+      state.bolle.forEach(b => {
+        const cliName = (getClient(b.clientId)?.name || '').replace(/"/g, '""');
+        (b.items || []).forEach(it => {
+          const price = Number(it.price) || 0;
+          const qty = Number(it.qty) || 0;
+          rows.push([
+            'BOLLA',
+            `"${b.number}"`,
+            b.date,
+            `"${cliName}"`,
+            `"${(it.code || '').replace(/"/g, '""')}"`,
+            `"${(it.desc || '').replace(/"/g, '""')}"`,
+            qty,
+            price.toFixed(2),
+            (qty * price).toFixed(2),
+            b.billed ? 'Fatturata' : 'Da_Fatturare'
+          ].join(','));
+        });
+      });
+
+      const csv = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `registro-bolle-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 CSV 账目明细');
+    }
+
+    // ---------------- 启动应用 ----------------
+    let lastScrollY = 0;
+
+    function setBarsHidden(hidden) {
+      const header = document.getElementById('site-header');
+      const bottomBar = document.getElementById('bottom-tab-bar');
+      if (header) {
+        header.classList.toggle('-translate-y-full', hidden);
+      }
+      if (bottomBar) {
+        bottomBar.classList.toggle('translate-y-full', hidden);
+      }
+    }
+
+    function handleHeaderAutoHide() {
+      const currentY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+
+      if (currentY <= 16) {
+        setBarsHidden(false);
+      } else if (currentY > lastScrollY + 6) {
+        setBarsHidden(true);
+      } else if (currentY < lastScrollY - 6) {
+        setBarsHidden(false);
+      }
+
+      lastScrollY = currentY;
+    }
+
+    function initApp() {
+      populateSettingsForm();
+      refreshClientSelects();
+      resetBollaForm();
+      renderBolleList();
+      renderFattureList();
+      renderClientsList();
+      lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+      window.addEventListener('scroll', handleHeaderAutoHide, { passive: true });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</body></html>
