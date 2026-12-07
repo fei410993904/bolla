@@ -1,25 +1,11 @@
 {
-  "name": "Bolla & Fattura ",
-  "short_name": "Bolla",
-  "description": "Bolla (DDT) ",
-  "start_url": "/https://fei410993904.github.io/bolla/",
-  "scope": "/bolla/",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
-  "theme_color": "#1e293b",
-  "icons": [
-  {
-    "src": "./icon-512.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  },
-  {
-    "src": "./icon-512.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "maskable"
-  }
-]     
+  "name": "fei410993904.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "fei410993904.github",
+  "start_url": "/",
+  "theme_color": "#ffffff"
 }
