@@ -420,6 +420,10 @@
               class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
               绑定手机 DDT 文件夹
             </button>
+            <button type="button" id="btn-regrant-ddt" onclick="regrantDdtFolderPermission()"
+              class="hidden px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+              恢复 DDT 文件夹写入权限
+            </button>
             <button type="button" onclick="exportBackupJson()"
               class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
               立即生成 bolla_backup.json
@@ -689,15 +693,113 @@
 
     // ---------------- 自动导出 JSON 备份（支持绑定手机 DDT 文件夹直写 + 自动下载兜底） ----------------
     const BACKUP_FILE_NAME = 'bolla_backup.json';
+    const DDT_HANDLE_DB = 'bolla_ddt_dir_store';
+    const DDT_HANDLE_STORE = 'handles';
+    const DDT_HANDLE_KEY = 'ddt_dir';
     let ddtFolderHandle = null;
 
-    function updateDdtBackupStatus(msg, isBound = false) {
+    function openHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(DDT_HANDLE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DDT_HANDLE_STORE)) {
+            db.createObjectStore(DDT_HANDLE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistDdtDirHandle(handle) {
+      try {
+        const db = await openHandleDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DDT_HANDLE_STORE, 'readwrite');
+          tx.objectStore(DDT_HANDLE_STORE).put(handle, DDT_HANDLE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('保存 DDT 目录句柄失败:', e);
+      }
+    }
+
+    async function loadPersistedDdtDirHandle() {
+      try {
+        const db = await openHandleDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DDT_HANDLE_STORE, 'readonly');
+          const req = tx.objectStore(DDT_HANDLE_STORE).get(DDT_HANDLE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function verifyOrRequestHandlePermission(handle, askUser = false) {
+      if (!handle) return false;
+      try {
+        const opts = { mode: 'readwrite' };
+        if ((await handle.queryPermission(opts)) === 'granted') return true;
+        if (askUser && (await handle.requestPermission(opts)) === 'granted') return true;
+      } catch (e) {
+        console.warn('检查 DDT 文件夹权限异常:', e);
+      }
+      return false;
+    }
+
+    function updateDdtBackupStatus(msg, isBound = false, needsPermission = false) {
       const el = document.getElementById('ddt-backup-status');
+      const regrantBtn = document.getElementById('btn-regrant-ddt');
+      if (regrantBtn) {
+        regrantBtn.classList.toggle('hidden', !needsPermission);
+      }
       if (!el) return;
       el.textContent = msg;
       el.className = isBound
         ? 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg'
         : 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg';
+    }
+
+    async function restoreSavedDdtFolderOnBoot() {
+      const savedHandle = await loadPersistedDdtDirHandle();
+      if (!savedHandle) return;
+      ddtFolderHandle = savedHandle;
+      const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, false);
+      if (granted) {
+        updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+      } else {
+        updateDdtBackupStatus(`已记忆目录: ${ddtFolderHandle.name}（点击屏幕或开单确认即可自动写入）`, false, true);
+        // 监听用户打开 App 后的首次点击，自动顺带恢复 DDT 文件夹写入权限
+        const autoResumeOnce = async () => {
+          document.removeEventListener('pointerdown', autoResumeOnce);
+          if (!ddtFolderHandle) return;
+          const ok = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
+          if (ok) {
+            updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+          }
+        };
+        document.addEventListener('pointerdown', autoResumeOnce, { once: true });
+      }
+    }
+
+    async function regrantDdtFolderPermission() {
+      if (!ddtFolderHandle) {
+        await bindMobileDdtFolder();
+        return;
+      }
+      const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
+      if (granted) {
+        updateDdtBackupStatus(`已恢复绑定: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+        await autoExportJsonBackup(true);
+      } else {
+        showToast('未获得写入权限，请重新点击“绑定手机 DDT 文件夹”', 'info');
+      }
     }
 
     async function bindMobileDdtFolder() {
@@ -711,9 +813,10 @@
           id: 'bolla-mobile-ddt-dir',
           mode: 'readwrite'
         });
-        updateDdtBackupStatus(`已绑定目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true);
+        await persistDdtDirHandle(ddtFolderHandle);
+        updateDdtBackupStatus(`已永久绑定目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
         await autoExportJsonBackup(true);
-        showToast(`已绑定手机 ${ddtFolderHandle.name} 文件夹，开单将自动保存备份`);
+        showToast(`已永久绑定手机 ${ddtFolderHandle.name} 文件夹，下次打开自动保持绑定`);
       } catch (err) {
         if (err && err.name !== 'AbortError') {
           showToast('绑定文件夹未完成，已保持自动下载备份', 'info');
@@ -727,19 +830,47 @@
       // 1. 优先直接写入已绑定的手机 DDT 文件夹（静默覆写 bolla_backup.json）
       if (ddtFolderHandle) {
         try {
-          const fileHandle = await ddtFolderHandle.getFileHandle(BACKUP_FILE_NAME, { create: true });
-          const writable = await fileHandle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-          updateDdtBackupStatus(`已自动写入 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, true);
-          if (showNotice) showToast(`已写入 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`);
-          return;
+          let granted = await verifyOrRequestHandlePermission(ddtFolderHandle, false);
+          if (!granted) {
+            granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
+          }
+          if (granted) {
+            const fileHandle = await ddtFolderHandle.getFileHandle(BACKUP_FILE_NAME, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            updateDdtBackupStatus(`已直接写入 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, true, false);
+            if (showNotice) showToast(`已直接保存到 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`);
+            return;
+          } else {
+            updateDdtBackupStatus(`已记忆目录: ${ddtFolderHandle.name}（待确认写入权限）`, false, true);
+          }
         } catch (err) {
-          console.warn('写入 DDT 文件夹失败，回退为自动下载:', err);
+          console.warn('写入 DDT 文件夹失败，尝试备选保存:', err);
         }
       }
 
-      // 2. 未绑定目录或环境不支持目录直写时，自动下载 bolla_backup.json
+      // 2. 若尚未绑定目录且用户主动点击保存，支持使用系统文件保存器直接选 DDT 文件夹
+      if (showNotice && !ddtFolderHandle && window.showSaveFilePicker) {
+        try {
+          const saveHandle = await window.showSaveFilePicker({
+            suggestedName: BACKUP_FILE_NAME,
+            types: [{
+              description: 'JSON Backup File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await saveHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          showToast(`已保存 ${saveHandle.name} 到所选文件夹`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 3. 兜底：自动下载 bolla_backup.json 到系统下载目录（可在 Chrome 设置中将默认下载位置设为 DDT 文件夹）
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -749,7 +880,9 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      updateDdtBackupStatus(`已自动生成 ${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, false);
+      if (!ddtFolderHandle) {
+        updateDdtBackupStatus(`已生成 ${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, false, false);
+      }
       if (showNotice) showToast(`已生成 ${BACKUP_FILE_NAME}`);
     }
 
@@ -2557,6 +2690,7 @@ ${lineeXml}
       renderBolleList();
       renderFattureList();
       renderClientsList();
+      restoreSavedDdtFolderOnBoot();
       lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
       window.addEventListener('scroll', handleHeaderAutoHide, { passive: true });
     }
