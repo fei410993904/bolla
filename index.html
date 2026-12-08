@@ -1764,6 +1764,8 @@
 
     function loadUnbilledBolleForFattura() {
       const clientId = document.getElementById('fat-client-select').value;
+      const fatDate = document.getElementById('fat-date')?.value || '';
+      const targetYearMonth = fatDate.length >= 7 ? fatDate.slice(0, 7) : '';
       const unbilled = state.bolle.filter(b => b.clientId === clientId && !b.billed);
       const box = document.getElementById('fat-bolle-checklist');
 
@@ -1776,10 +1778,12 @@
 
       box.innerHTML = unbilled.map(b => {
         const paia = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
+        const bollaYearMonth = String(b.date || '').slice(0, 7);
+        const isSameYearMonth = targetYearMonth ? (bollaYearMonth === targetYearMonth) : true;
         return `
           <label class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer hover:border-indigo-300">
             <div class="flex items-center gap-2">
-              <input type="checkbox" class="fat-bolla-cb rounded text-indigo-600" value="${b.id}" checked onchange="rebuildFatturaMergeTable()" />
+              <input type="checkbox" class="fat-bolla-cb rounded text-indigo-600" value="${b.id}" ${isSameYearMonth ? 'checked' : ''} onchange="rebuildFatturaMergeTable()" />
               <div>
                 <div class="text-xs font-extrabold text-slate-800">DDT N° ${esc(b.number)}</div>
                 <div class="text-[11px] text-slate-500">${formatDateIT(b.date)}</div>
