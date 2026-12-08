@@ -126,14 +126,6 @@
               </div>
 
               <div id="bolla-items-container" class="space-y-2.5"></div>
-
-              <!-- 固定悬浮在“打印”按钮下方的“+”按钮（再向下移动1行） -->
-              <div>
-                <button type="button" onclick="addBollaItemRow()" title="加一行" aria-label="加一行"
-                  class="fixed right-1.5 sm:right-3 top-40 sm:top-36 z-30 w-8 h-8 rounded-xl border border-indigo-400 bg-indigo-50/95 hover:bg-indigo-100 text-indigo-700 text-sm font-extrabold shadow-lg flex items-center justify-center transition">
-                  +
-                </button>
-              </div>
             </div>
 
             <div>
@@ -147,9 +139,17 @@
                 class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">
                 保存 Bolla
               </button>
+            </div>
+
+            <!-- 始终固定在屏幕右边中间位置的“打印”与“+”快捷悬浮组 -->
+            <div class="fixed right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5">
               <button type="button" id="bolla-save-print-btn" onclick="saveAndPrintBolla()"
-                class="fixed right-1.5 sm:right-3 top-28 sm:top-24 z-30 px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg border border-indigo-500 transition">
+                class="px-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-lg border border-indigo-500 transition">
                 打印
+              </button>
+              <button type="button" onclick="addBollaItemRow()" title="加一行" aria-label="加一行"
+                class="w-9 h-9 rounded-xl border border-indigo-400 bg-indigo-50/95 hover:bg-indigo-100 active:scale-95 text-indigo-700 text-base font-extrabold shadow-lg flex items-center justify-center transition">
+                +
               </button>
             </div>
 
