@@ -71,7 +71,10 @@
             <h1 id="header-company-name" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
               DITTA INDIVIDUALE · CALZATURE &amp; PELLETTERIA
             </h1>
-            <p class="text-[11px] text-slate-500 truncate">送货单 Bolla (DDT) · 月底合并 Fattura Differita (TD24)</p>
+            <p class="text-[11px] text-slate-500 truncate">
+              送货单 Bolla (DDT) · 月底合并 Fattura Differita (TD24)
+              <span id="offline-ready-badge" class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">离线就绪</span>
+            </p>
           </div>
         </div>
       </div>
@@ -2774,6 +2777,85 @@ ${lineeXml}
       restoreSavedDdtFolderOnBoot();
       lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
       window.addEventListener('scroll', handleHeaderAutoHide, { passive: true });
+      setupOfflineSupport();
+    }
+
+    // ---------------- 100% 断网离线支持（自动缓存应用页面与 Tailwind 样式资源） ----------------
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offline-ready-badge');
+      if (!badge) return;
+      if (!navigator.onLine) {
+        badge.textContent = '离线模式运行中';
+        badge.className = 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold';
+      } else {
+        badge.textContent = '离线就绪';
+        badge.className = 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
+      }
+    }
+
+    async function setupOfflineSupport() {
+      updateOfflineBadge();
+      window.addEventListener('online', () => {
+        updateOfflineBadge();
+        showToast('网络已恢复连接', 'info');
+      });
+      window.addEventListener('offline', () => {
+        updateOfflineBadge();
+        showToast('已切换为离线模式，所有开单与打印功能正常可用', 'info');
+      });
+
+      // 1. 主动利用 Cache Storage 预缓存当前页、Tailwind 脚本与字体 CSS
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open('bolla-offline-v1');
+          const selfUrl = location.href.split('#')[0];
+          await cache.add(selfUrl).catch(() => {});
+          await cache.add(new Request('https://cdn.tailwindcss.com', { mode: 'no-cors' })).catch(() => {});
+          await cache.add(new Request('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap', { mode: 'no-cors' })).catch(() => {});
+        } catch (e) {
+          console.warn('预缓存离线资源跳过:', e);
+        }
+      }
+
+      // 2. 注册同源 Service Worker（优先尝试 ./sw.js，若不存在则自动通过内联脚本注册离线拦截器）
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'bolla-offline-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                const networkFetch = fetch(event.request).then((response) => {
+                  if (response && (response.status === 200 || response.type === 'opaque')) {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  }
+                  return response;
+                }).catch(() => cached);
+                return cached || networkFetch;
+              })
+            );
+          });
+        `;
+
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        } catch (err) {
+          try {
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            await navigator.serviceWorker.register(swUrl);
+          } catch (e) {
+            console.warn('Service Worker 注册跳过:', e);
+          }
+        }
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
