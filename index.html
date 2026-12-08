@@ -1043,18 +1043,25 @@
     function getNextBollaNumber() {
       const year = new Date().getFullYear();
       const suffix = `/${year}`;
-      const nums = state.bolle
-        .map(b => {
-          const s = String(b.number || '');
-          if (s.includes('/')) {
-            const parts = s.split('/');
-            return parts[1] === String(year) ? parseInt(parts[0].replace(/\D/g, ''), 10) : NaN;
-          }
-          return parseInt(s.replace(/\D/g, ''), 10);
-        })
-        .filter(n => !isNaN(n));
-      const maxNum = nums.length ? Math.max(...nums) : 0;
-      return `${String(maxNum + 1).padStart(3, '0')}${suffix}`;
+      const usedNums = new Set(
+        state.bolle
+          .map(b => {
+            const s = String(b.number || '').trim();
+            if (s.includes('/')) {
+              const parts = s.split('/');
+              return parts[1] === String(year) ? parseInt(parts[0].replace(/\D/g, ''), 10) : NaN;
+            }
+            return parseInt(s.replace(/\D/g, ''), 10);
+          })
+          .filter(n => !isNaN(n) && n > 0)
+      );
+
+      // 从 1 开始查找最小的未占用编号，删除任意 Bolla 后自动补齐空号不跳过
+      let candidate = 1;
+      while (usedNums.has(candidate)) {
+        candidate++;
+      }
+      return `${String(candidate).padStart(3, '0')}${suffix}`;
     }
 
     function resetBollaForm() {
@@ -1409,7 +1416,7 @@
       }
     }
 
-    // ---------------- 已开 Bolla 列表（仅查看 / 修改 / 打印 A4） ----------------
+    // ---------------- 已开 Bolla 列表（查看 / 修改 / 打印 A4 / 删除） ----------------
     function renderBolleList() {
       const searchQuery = (document.getElementById('search-bolla-input')?.value || '').trim().toLowerCase();
       const cliFilter = document.getElementById('filter-bolla-client').value;
@@ -1462,8 +1469,8 @@
                 <div class="text-xs font-semibold text-slate-700 mt-0.5">${esc(client?.name || '未知客户')}</div>
               </div>
 
-              <!-- 仅保留：查看、修改、打印 A4 -->
-              <div class="flex items-center gap-1.5">
+              <!-- 操作按钮：查看、修改、打印 A4、删除 -->
+              <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" onclick="openBollaViewModal('${b.id}')"
                   class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
                   查看
@@ -1476,6 +1483,10 @@
                   class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
                   打印 A4
                 </button>
+                <button type="button" onclick="deleteBolla('${b.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                  删除
+                </button>
               </div>
             </div>
 
@@ -1483,6 +1494,39 @@
           </div>
         `;
       }).join('');
+    }
+
+    function deleteBolla(bollaId) {
+      const b = state.bolle.find(x => x.id === bollaId);
+      if (!b) return;
+      const linkedFat = b.fatturaId ? state.fatture.find(f => f.id === b.fatturaId) : null;
+      const warnMsg = b.billed
+        ? `Bolla N° ${b.number} 已关联到 Fattura${linkedFat ? ' N° ' + linkedFat.number : ''}。删除后该号码（${b.number}）将释放给下次新开 Bolla 使用，确定删除吗？`
+        : `确定要删除 Bolla N° ${b.number} 吗？删除后该号码（${b.number}）将自动释放给下次新开 Bolla 使用。`;
+
+      openConfirmModal('删除 Bolla', warnMsg, () => {
+        if (linkedFat && Array.isArray(linkedFat.bollaRefs)) {
+          linkedFat.bollaRefs = linkedFat.bollaRefs.filter(r => r.id !== bollaId);
+        }
+        state.bolle = state.bolle.filter(x => x.id !== bollaId);
+        saveState();
+        autoExportJsonBackup(false);
+
+        // 若当前未在编辑其他单据，立即刷新开单表单里的默认编号为刚释放的号码
+        const currentEditId = document.getElementById('bolla-edit-id')?.value;
+        if (!currentEditId) {
+          document.getElementById('bolla-number').value = getNextBollaNumber();
+        } else if (currentEditId === bollaId) {
+          resetBollaForm();
+        }
+
+        renderBolleList();
+        renderFattureList();
+        if (!document.getElementById('tab-fattura')?.classList.contains('hidden')) {
+          loadUnbilledBolleForFattura();
+        }
+        showToast(`已删除 Bolla N° ${b.number}，下张新单将自动使用空缺编号`);
+      });
     }
 
     function openBollaViewModal(bollaId) {
