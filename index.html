@@ -137,21 +137,18 @@
                 class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2"></textarea>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+            <!-- 始终固定在屏幕右边中间位置的“保存”、“打印”与“+”快捷悬浮组 -->
+            <div class="fixed right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2">
               <button type="submit" id="bolla-submit-btn"
-                class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">
-                保存 Bolla
+                class="w-11 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-lg border border-emerald-500 transition text-center">
+                保存
               </button>
-            </div>
-
-            <!-- 始终固定在屏幕右边中间位置的“打印”与“+”快捷悬浮组 -->
-            <div class="fixed right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5">
               <button type="button" id="bolla-save-print-btn" onclick="saveAndPrintBolla()"
-                class="px-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-lg border border-indigo-500 transition">
+                class="w-11 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-lg border border-indigo-500 transition text-center">
                 打印
               </button>
               <button type="button" onclick="addBollaItemRow()" title="加一行" aria-label="加一行"
-                class="w-9 h-9 rounded-xl border border-indigo-400 bg-indigo-50/95 hover:bg-indigo-100 active:scale-95 text-indigo-700 text-base font-extrabold shadow-lg flex items-center justify-center transition">
+                class="w-11 h-9 rounded-xl border border-indigo-400 bg-indigo-50/95 hover:bg-indigo-100 active:scale-95 text-indigo-700 text-base font-extrabold shadow-lg flex items-center justify-center transition">
                 +
               </button>
             </div>
@@ -420,12 +417,12 @@
         <!-- 数据备份与 CSV 账目导出 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-slate-900">数据安全备份与账目导出（自动生成 bolla_backup.json）</h3>
+            <h3 class="text-sm font-extrabold text-slate-900">数据安全备份与账目导出（自动按日期时间生成 JSON 备份）</h3>
             <span id="ddt-backup-status" class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-              每次开 Bolla / Fattura 自动生成 bolla_backup.json
+              每次开 Bolla / Fattura 自动按日期时间保存 JSON
             </span>
           </div>
-          <p class="text-xs text-slate-500">每次保存 Bolla 或开具 Fattura 后，都会自动生成 <code>bolla_backup.json</code>。支持绑定手机 <b>DDT</b> 文件夹静默覆盖写入，若当前环境不支持目录直写则自动下载备份文件。</p>
+          <p class="text-xs text-slate-500">每次保存 Bolla 或开具 Fattura 后，都会自动生成以当前日期加时间命名的备份文件（如 <code>bolla_backup_2026-12-10_11-45-00.json</code>）。支持绑定手机 <b>DDT</b> 文件夹直接写入，若当前环境不支持目录直写则自动下载备份文件。</p>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <button type="button" onclick="bindMobileDdtFolder()"
               class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
@@ -437,7 +434,7 @@
             </button>
             <button type="button" onclick="exportBackupJson()"
               class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-              立即生成 bolla_backup.json
+              立即导出日期时间 JSON 备份
             </button>
             <label class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">
               导入 JSON 恢复
@@ -705,11 +702,18 @@
     }
 
     // ---------------- 自动导出 JSON 备份（支持绑定手机 DDT 文件夹直写 + 自动下载兜底） ----------------
-    const BACKUP_FILE_NAME = 'bolla_backup.json';
     const DDT_HANDLE_DB = 'bolla_ddt_dir_store';
     const DDT_HANDLE_STORE = 'handles';
     const DDT_HANDLE_KEY = 'ddt_dir';
     let ddtFolderHandle = null;
+
+    function getTimestampedBackupFileName() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+      return `bolla_backup_${datePart}_${timePart}.json`;
+    }
 
     function openHandleDB() {
       return new Promise((resolve, reject) => {
@@ -785,7 +789,7 @@
       ddtFolderHandle = savedHandle;
       const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, false);
       if (granted) {
-        updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+        updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
       } else {
         updateDdtBackupStatus(`已记忆目录: ${ddtFolderHandle.name}（点击屏幕或开单确认即可自动写入）`, false, true);
         // 监听用户打开 App 后的首次点击，自动顺带恢复 DDT 文件夹写入权限
@@ -794,7 +798,7 @@
           if (!ddtFolderHandle) return;
           const ok = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
           if (ok) {
-            updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+            updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
           }
         };
         document.addEventListener('pointerdown', autoResumeOnce, { once: true });
@@ -808,7 +812,7 @@
       }
       const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
       if (granted) {
-        updateDdtBackupStatus(`已恢复绑定: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+        updateDdtBackupStatus(`已恢复绑定: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
         await autoExportJsonBackup(true);
       } else {
         showToast('未获得写入权限，请重新点击“绑定手机 DDT 文件夹”', 'info');
@@ -817,7 +821,7 @@
 
     async function bindMobileDdtFolder() {
       if (!window.showDirectoryPicker) {
-        showToast('当前环境不支持直写目录，开单时将自动下载 bolla_backup.json', 'info');
+        showToast('当前环境不支持直写目录，开单时将自动按日期时间下载 JSON 备份', 'info');
         await autoExportJsonBackup(true);
         return;
       }
@@ -827,7 +831,7 @@
           mode: 'readwrite'
         });
         await persistDdtDirHandle(ddtFolderHandle);
-        updateDdtBackupStatus(`已永久绑定目录: ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`, true, false);
+        updateDdtBackupStatus(`已永久绑定目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
         await autoExportJsonBackup(true);
         showToast(`已永久绑定手机 ${ddtFolderHandle.name} 文件夹，下次打开自动保持绑定`);
       } catch (err) {
@@ -839,8 +843,9 @@
 
     async function autoExportJsonBackup(showNotice = false) {
       const jsonStr = JSON.stringify(state, null, 2);
+      const backupFileName = getTimestampedBackupFileName();
 
-      // 1. 优先直接写入已绑定的手机 DDT 文件夹（静默覆写 bolla_backup.json）
+      // 1. 优先直接写入已绑定的手机 DDT 文件夹（按日期加时间命名保存新文件）
       if (ddtFolderHandle) {
         try {
           let granted = await verifyOrRequestHandlePermission(ddtFolderHandle, false);
@@ -848,12 +853,12 @@
             granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
           }
           if (granted) {
-            const fileHandle = await ddtFolderHandle.getFileHandle(BACKUP_FILE_NAME, { create: true });
+            const fileHandle = await ddtFolderHandle.getFileHandle(backupFileName, { create: true });
             const writable = await fileHandle.createWritable();
             await writable.write(jsonStr);
             await writable.close();
-            updateDdtBackupStatus(`已直接写入 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, true, false);
-            if (showNotice) showToast(`已直接保存到 ${ddtFolderHandle.name}/${BACKUP_FILE_NAME}`);
+            updateDdtBackupStatus(`已直接写入 ${ddtFolderHandle.name}/${backupFileName}`, true, false);
+            if (showNotice) showToast(`已直接保存到 ${ddtFolderHandle.name}/${backupFileName}`);
             return;
           } else {
             updateDdtBackupStatus(`已记忆目录: ${ddtFolderHandle.name}（待确认写入权限）`, false, true);
@@ -867,7 +872,7 @@
       if (showNotice && !ddtFolderHandle && window.showSaveFilePicker) {
         try {
           const saveHandle = await window.showSaveFilePicker({
-            suggestedName: BACKUP_FILE_NAME,
+            suggestedName: backupFileName,
             types: [{
               description: 'JSON Backup File',
               accept: { 'application/json': ['.json'] }
@@ -883,20 +888,20 @@
         }
       }
 
-      // 3. 兜底：自动下载 bolla_backup.json 到系统下载目录（可在 Chrome 设置中将默认下载位置设为 DDT 文件夹）
+      // 3. 兜底：自动下载按日期加时间命名的 JSON 备份文件
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = BACKUP_FILE_NAME;
+      a.download = backupFileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       if (!ddtFolderHandle) {
-        updateDdtBackupStatus(`已生成 ${BACKUP_FILE_NAME} (${new Date().toLocaleTimeString()})`, false, false);
+        updateDdtBackupStatus(`已生成 ${backupFileName}`, false, false);
       }
-      if (showNotice) showToast(`已生成 ${BACKUP_FILE_NAME}`);
+      if (showNotice) showToast(`已生成 ${backupFileName}`);
     }
 
     // ---------------- 基础工具 ----------------
@@ -1080,7 +1085,7 @@
 
     function resetBollaForm() {
       document.getElementById('bolla-form-heading').textContent = '开具送货单 (Nuovo DDT / Bolla)';
-      document.getElementById('bolla-submit-btn').textContent = '保存 Bolla';
+      document.getElementById('bolla-submit-btn').textContent = '保存';
       document.getElementById('bolla-cancel-edit-btn').classList.add('hidden');
       document.getElementById('bolla-edit-id').value = '';
       document.getElementById('bolla-number').value = getNextBollaNumber();
@@ -1103,7 +1108,7 @@
       refreshClientSelects();
 
       document.getElementById('bolla-form-heading').textContent = `修改送货单 · Bolla N° ${b.number}`;
-      document.getElementById('bolla-submit-btn').textContent = '更新 Bolla';
+      document.getElementById('bolla-submit-btn').textContent = '更新';
       document.getElementById('bolla-cancel-edit-btn').classList.remove('hidden');
 
       document.getElementById('bolla-edit-id').value = b.id;
