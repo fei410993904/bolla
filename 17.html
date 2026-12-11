@@ -903,8 +903,8 @@
 
     // ==================== Supabase 云端认证与同步状态 ====================
     // 如果你有固定的 Supabase 项目地址，也可以直接填在下面两个默认值里，所有设备打开网页就能直接登录，无需手动填 URL
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_URL = 'https://crfxkklkblgrjvjxowmm.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_7ulGSIEinKpkxhCNPXLffg_LE-ezsAE';
     const SUPABASE_TABLE = 'user_piecework_books';
 
     let supabaseClient = null;
@@ -2346,7 +2346,7 @@
         state.records.unshift(newRecord);
 
         const orderDisplay = item.orderNo ? item.orderNo : '----';
-        const line = [orderDisplay, item.model, `${item.pairs}双`, item.hasPrice ? item.price : '']
+        const line = [orderDisplay, item.model, `${item.pairs}P`, item.hasPrice ? item.price : '']
           .filter(v => v !== undefined && v !== null && String(v).trim() !== '')
           .join(' ');
         copyLines.push(line);
@@ -2504,14 +2504,14 @@
       document.getElementById('footTotalPairs').textContent = formattedPairs;
       document.getElementById('footTotalAmount').textContent = `${state.currency}${formattedAmount}`;
     }
-    // 复制单条记录：单号 型号 双数双 [单价]
+    // 复制单条记录：单号 型号 双数P [单价]
     function copyRecord(id) {
       const rec = state.records.find(r => r.id === id);
       if (!rec) return;
 
       const hasPrice = rec.price !== null && rec.price !== undefined && rec.price !== '';
       const orderDisplay = rec.orderNo ? rec.orderNo : '----';
-      const textToCopy = [orderDisplay, rec.model, `${rec.pairs}双`, hasPrice ? rec.price : '']
+      const textToCopy = [orderDisplay, rec.model, `${rec.pairs}P`, hasPrice ? rec.price : '']
         .filter(item => item !== undefined && item !== null && String(item).trim() !== '')
         .join(' ');
 
