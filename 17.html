@@ -2384,7 +2384,7 @@
         const orderDisplay = item.orderNo ? item.orderNo : '----';
         const line = [orderDisplay, item.model, `${item.pairs}P`, item.hasPrice ? item.price : '']
           .filter(v => v !== undefined && v !== null && String(v).trim() !== '')
-          .join(' ');
+          .join('/');
         copyLines.push(line);
       });
 
@@ -2549,7 +2549,7 @@
       const orderDisplay = rec.orderNo ? rec.orderNo : '----';
       const textToCopy = [orderDisplay, rec.model, `${rec.pairs}P`, hasPrice ? rec.price : '']
         .filter(item => item !== undefined && item !== null && String(item).trim() !== '')
-        .join(' ');
+        .join('/');
 
       const textarea = document.createElement('textarea');
       textarea.value = textToCopy;
