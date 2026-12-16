@@ -1,7 +1,7 @@
 {
-  "name": "Bolla & Fattura 鞋包代加工",
+  "name": "Bolla & Fattura 代加工",
   "short_name": "Bolla开单",
-  "description": "意大利鞋包代加工 Bolla (DDT) 与月结发票 (TD24) 移动端应用",
+  "description": "意大利代加工 Bolla (DDT) 与月结发票 移动端应用",
   "start_url": "/bolla/",
   "scope": "/bolla/",
   "display": "standalone",
