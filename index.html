@@ -4077,7 +4077,7 @@ ${lineeXml}
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
@@ -4089,8 +4089,18 @@ ${lineeXml}
             priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {}
           };
           saveState();
-          initApp();
-          showToast('备份已成功恢复');
+          // 直接刷新界面，避免调用 initApp() 触发云端旧数据拉取覆盖
+          populateSettingsForm();
+          refreshClientSelects();
+          resetBollaForm();
+          renderBolleList();
+          renderFattureList();
+          renderClientsList();
+          // 若已登录云端，立即将导入的 JSON 数据推送覆盖到 Supabase
+          if (supabaseClient && currentCloudUser && !isSubscriptionExpiredReadOnly) {
+            await pushToCloudNow();
+          }
+          showToast(`备份已成功恢复（Bolla ${state.bolle.length} 条，客户 ${state.clients.length} 个）`);
         } catch (err) {
           showToast('备份文件格式错误', 'error');
         }
