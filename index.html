@@ -6,6 +6,7 @@
   <title>Calzaturificio · Bolla DDT &amp; Fattura TD24</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -55,27 +56,204 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
+  <!-- 前置 Supabase 连接与多用户登录/注册网关 -->
+  <div id="authScreen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-slate-900 px-6 py-5 text-white text-center">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center mx-auto mb-2.5 shadow-md">
+          DDT
+        </div>
+        <h1 class="text-lg font-extrabold tracking-tight">Bolla DDT &amp; Fattura TD24</h1>
+        <p class="text-xs text-slate-400 mt-1">Supabase 多用户隔离 · 多设备实时云端同步</p>
+      </div>
+
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="authTabLogin" onclick="switchAuthMode('LOGIN')"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
+            账号登录
+          </button>
+          <button type="button" id="authTabSignup" onclick="switchAuthMode('SIGNUP')"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            注册新账号
+          </button>
+        </div>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label for="authEmail" class="block text-xs font-bold text-slate-700 mb-1">登录邮箱 *</label>
+          <input type="email" id="authEmail" required autocomplete="email" placeholder="user@example.com"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1">登录密码 *</label>
+          <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="至少 6 位密码"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- 可折叠 Supabase 数据库连接配置 -->
+        <div class="border border-slate-200 rounded-xl bg-slate-50/80 overflow-hidden">
+          <button type="button" onclick="toggleSupabaseConfigBox()"
+            class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+              <span id="sbConfigDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>Supabase 数据库连接配置</span>
+            </span>
+            <span id="sbConfigStatusHint" class="text-[11px] font-semibold text-indigo-600">展开/修改</span>
+          </button>
+          <div id="sbConfigFields" class="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-slate-200/80">
+            <div>
+              <label for="sbUrlInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Project URL</label>
+              <input type="text" id="sbUrlInput" placeholder="https://xxxx.supabase.co"
+                class="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="sbAnonKeyInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Anon Public Key</label>
+              <input type="text" id="sbAnonKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                class="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button type="button" onclick="saveSupabaseConnectionOnly()"
+                class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer">
+                保存连接
+              </button>
+              <button type="button" onclick="resetSupabaseConnectionDefault()"
+                class="py-1.5 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">
+                恢复默认
+              </button>
+              <button type="button" onclick="testSupabaseConnection()"
+                class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">
+                测试连接
+              </button>
+              <button type="button" onclick="copySupabaseSqlScript()"
+                class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">
+                复制 SQL
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 leading-relaxed"></div>
+
+        <button type="submit" id="authSubmitBtn"
+          class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md transition cursor-pointer">
+          立即登录并同步云端
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400 pt-0.5">
+          本系统采用云端会员制，需登录有效会员账号方可使用
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 会员到期 / 未开通锁定网关 -->
+  <div id="subscriptionLockScreen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-amber-600 px-6 py-5 text-white text-center">
+        <div class="w-11 h-11 rounded-2xl bg-white/20 text-white font-extrabold text-lg flex items-center justify-center mx-auto mb-2">
+          VIP
+        </div>
+        <h2 class="text-lg font-extrabold tracking-tight">会员服务已到期或未激活</h2>
+        <p class="text-xs text-amber-100 mt-1">请联系管理员续费开通后点击刷新状态</p>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">当前登录账号：</span>
+            <strong id="lockSubEmail" class="text-slate-900 break-all text-right">-</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">用户 ID (续费核对)：</span>
+            <span id="lockSubUserId" class="font-mono text-[11px] text-slate-700 break-all text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">当前套餐：</span>
+            <strong id="lockSubPlan" class="text-slate-900">-</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">到期时间：</span>
+            <strong id="lockSubExpires" class="text-red-600">-</strong>
+          </div>
+        </div>
+        <div id="lockSubErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 font-semibold leading-relaxed"></div>
+        <a href="https://fei410993904.github.io/bolla/wx.png" target="_blank" rel="noopener noreferrer"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          微信客服（续费 / 咨询）
+        </a>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="enterExpiredReadOnlyMode()"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs cursor-pointer">
+            进入查看历史
+          </button>
+          <button type="button" onclick="recheckSubscriptionStatus()"
+            class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">
+            刷新会员状态
+          </button>
+          <button type="button" onclick="logoutFromLockScreen()"
+            class="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs cursor-pointer">
+            切换账号
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 全局轻提示 -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 主应用容器（max-w-4xl 居中防溢出） -->
   <div id="app-shell" class="min-h-screen flex flex-col pb-16">
-    <!-- 顶部栏（仅保留本厂信息，向下滚动自动隐藏，回顶或上滑自动显示） -->
+    <!-- 会员到期只读提示横幅（允许查看/打印/导出历史记录，禁止开新 Bolla 与生成新 Fattura） -->
+    <div id="expiredReadOnlyBanner" class="hidden bg-amber-50 border-b border-amber-300 text-amber-900">
+      <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold">
+          ⚠️ 会员已到期（当前为只读模式）：可登录查看、打印和导出历史记录，但已禁止开具新 Bolla 与生成 Fattura。
+        </span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="recheckSubscriptionStatus()"
+            class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
+            已续费 · 刷新解锁
+          </button>
+          <button type="button" onclick="showSubscriptionLockScreen(currentSubscription)"
+            class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer">
+            查看详情
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶部栏（仅保留本厂信息与云端状态，向下滚动自动隐藏，回顶或上滑自动显示） -->
     <header id="site-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs transition-transform duration-200 ease-out">
       <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
-            DDT
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
+              DDT
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 id="header-company-name" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                  DITTA INDIVIDUALE · CALZATURE &amp; PELLETTERIA
+                </h1>
+                <button type="button" id="cloudSyncBadge" onclick="manualSyncFromCloud()" title="点击立即从云端同步"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer shrink-0">
+                  <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  <span id="cloudSyncText">未连接</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate">
+                <span id="headerUserEmail">未登录云端账号</span> · <span id="headerSubBadge" class="font-bold text-indigo-600">会员校验中</span> · Bolla (DDT) &amp; Fattura (TD24)
+              </p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h1 id="header-company-name" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-              DITTA INDIVIDUALE · CALZATURE &amp; PELLETTERIA
-            </h1>
-            <p class="text-[11px] text-slate-500 truncate">
-              送货单 Bolla (DDT) · 月底合并 Fattura Differita (TD24)
-              <span id="offline-ready-badge" class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">离线就绪</span>
-            </p>
-          </div>
+
+          <button type="button" id="headerAuthBtn" onclick="handleHeaderAuthAction()"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">
+            登录
+          </button>
         </div>
       </div>
     </header>
@@ -139,8 +317,8 @@
 
               <!-- 手机浏览器限制自动读取剪贴板时的手动粘贴兜底框（默认直接展开） -->
               <div id="clipboard-manual-box" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
-                <textarea id="clipboard-manual-input" rows="4" placeholder="请在此长按粘贴待识别内容，例如: 25960/the lisinda/29P/2.6"
-                  class="w-full min-h-[96px] text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                <textarea id="clipboard-manual-input" rows="4" maxlength="1000000" placeholder="请在此长按粘贴全部待识别内容（不限条数），例如: 25960/the lisinda/29P/2.6"
+                  class="w-full min-h-[96px] max-h-[360px] overflow-y-auto text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 <div class="flex justify-end gap-2">
                   <button type="button" onclick="toggleManualPasteBox(false)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-600">收起</button>
                   <button type="button" onclick="applyManualClipboardText()" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">解析并填入</button>
@@ -346,6 +524,47 @@
 
       <!-- ==================== 4. 本厂设置与数据备份 ==================== -->
       <section id="tab-settings" class="tab-panel hidden space-y-5">
+        <!-- Supabase 云端同步与会员状态卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Supabase 云端会员与同步状态</h3>
+              <p id="settingsUserEmailDisplay" class="text-xs text-slate-500 mt-0.5">未登录云端账号</p>
+            </div>
+            <span id="settingsCloudStatusText" class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">未连接</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 text-xs">
+            <div>
+              <span class="text-slate-500 block text-[11px]">当前会员套餐</span>
+              <strong id="settingsSubPlan" class="text-slate-900">-</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">会员到期时间</span>
+              <strong id="settingsSubExpires" class="text-indigo-700">-</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">账号 UID (续费识别码)</span>
+              <span id="settingsSubUid" class="font-mono text-[11px] text-slate-700 break-all">-</span>
+            </div>
+          </div>
+          <div id="settingsSyncErrorBox" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] font-mono text-red-700 break-all"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="manualSyncFromCloud()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+              立即双向同步与校验会员
+            </button>
+            <a href="https://fei410993904.github.io/bolla/wx.png" target="_blank" rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center cursor-pointer">
+              微信客服
+            </a>
+            <button type="button" onclick="showAuthScreen()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
+              切换账号 / 连接配置
+            </button>
+            <button type="button" onclick="copySupabaseSqlScript()" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer">
+              复制会员建表 SQL
+            </button>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
           <div class="border-b border-slate-100 pb-3">
             <h2 class="text-base font-extrabold text-slate-900">本厂资料设置 (Ditta Individuale)</h2>
@@ -422,6 +641,18 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">开 Fattura 开始号码 (默认 001)</label>
                 <input type="number" id="set-fattura-start-num" min="1" step="1" value="1" placeholder="001" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+              </div>
+              <div class="sm:col-span-2 pt-1">
+                <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-indigo-300">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800">保存后自动下载 JSON 备份文件</div>
+                    <div class="text-[11px] text-slate-500">关闭后，保存 / 修改 / 删除 Bolla 或生成 Fattura 时不再自动触发下载 JSON</div>
+                  </div>
+                  <div class="relative inline-flex items-center shrink-0">
+                    <input type="checkbox" id="set-auto-download-json" class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                  </div>
+                </label>
               </div>
             </div>
 
@@ -605,6 +836,64 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗 C2: 客户独立价格库（型号 + 工序 + 单价） ==================== -->
+  <div id="client-prices-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="client-prices-title" class="text-base font-extrabold text-slate-900">客户独立价格库</h3>
+          <p class="text-xs text-slate-500 mt-0.5">维护该客户专属的「型号 + 工序 + 单价」，开 Bolla / Fattura 时自动带入</p>
+        </div>
+        <button type="button" onclick="closeClientPricesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+        <input type="hidden" id="cp-client-id" />
+
+        <!-- 新增价格条目表单 -->
+        <form onsubmit="addClientPriceItem(event)" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">型号 (Modello) *</label>
+            <input type="text" id="cp-new-code" required placeholder="如 ART-402"
+              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">工序 (Lavorazione) *</label>
+            <input type="text" id="cp-new-desc" required placeholder="如 tomaia aggiuntato"
+              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">单价 (€) *</label>
+            <input type="number" step="0.01" min="0.01" id="cp-new-price" required placeholder="0.00"
+              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit"
+              class="w-full py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+              + 添加
+            </button>
+          </div>
+        </form>
+
+        <!-- 搜索框 -->
+        <div class="flex items-center justify-between gap-2">
+          <input type="search" id="cp-search-input" oninput="renderClientPricesList()" placeholder="搜索型号或工序..."
+            class="w-full sm:w-64 text-xs border border-slate-300 rounded-xl px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span id="cp-count-label" class="text-[11px] font-bold text-slate-500 shrink-0">共 0 条</span>
+        </div>
+
+        <!-- 价格列表 -->
+        <div id="client-prices-list" class="border border-slate-200 rounded-xl overflow-x-auto"></div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button type="button" onclick="closeClientPricesModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+          关闭
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 自定义确认弹窗（替代 confirm） ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
@@ -623,32 +912,132 @@
   <script>
     // ---------------- 本地状态与初始化 ----------------
     const STORAGE_KEY = 'ditta_shoe_bag_ddt_td24_v2';
+    const DEFAULT_SUPABASE_URL = 'https://fgormftozcigsaiqkrfi.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_zfuA8Qy--vAKOYYzdqoJvQ_j7II6ePg';
+    const SB_STORAGE_KEYS = {
+      URL: 'ditta_supabase_url_v1',
+      ANON_KEY: 'ditta_supabase_anon_key_v1',
+      UPDATED_AT: 'ditta_supabase_updated_at_v1'
+    };
+    const SUPABASE_TABLE = 'user_ddt_workspaces';
+    const SUBSCRIPTION_TABLE = 'user_subscriptions';
+    const SUPABASE_SQL_SCRIPT = `-- 1. 业务工作区表
+create table if not exists public.user_ddt_workspaces (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 2. 会员订阅与有效期表
+create table if not exists public.user_subscriptions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  plan_name text not null default '试用版 (7天)',
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  is_blocked boolean not null default false,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+grant usage on schema public to authenticated, anon;
+grant select, insert, update, delete on table public.user_ddt_workspaces to authenticated;
+grant select on table public.user_subscriptions to authenticated;
+
+alter table public.user_ddt_workspaces enable row level security;
+alter table public.user_subscriptions enable row level security;
+
+drop policy if exists "sub_select_own" on public.user_subscriptions;
+create policy "sub_select_own"
+  on public.user_subscriptions
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- 新用户注册自动赠送 7 天试用
+create or replace function public.handle_new_user_subscription()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.user_subscriptions (user_id, email, plan_name, expires_at)
+  values (new.id, new.email, '免费试用 (7天)', now() + interval '7 days')
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_sub on auth.users;
+create trigger on_auth_user_created_sub
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user_subscription();
+
+-- 仅未过期且未被停用的会员可读写云端账本
+drop policy if exists "workspaces_all_own" on public.user_ddt_workspaces;
+drop policy if exists "workspaces_active_sub_own" on public.user_ddt_workspaces;
+create policy "workspaces_active_sub_own"
+  on public.user_ddt_workspaces
+  for all
+  to authenticated
+  using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.user_subscriptions s
+      where s.user_id = auth.uid()
+        and s.is_blocked = false
+        and s.expires_at > now()
+    )
+  )
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.user_subscriptions s
+      where s.user_id = auth.uid()
+        and s.is_blocked = false
+        and s.expires_at > now()
+    )
+  );
+
+notify pgrst, 'reload schema';`;
+
+    let supabaseClient = null;
+    let currentCloudUser = null;
+    let currentSubscription = null;
+    let isSubscriptionExpiredReadOnly = false;
+    let realtimeChannel = null;
+    let authMode = 'LOGIN';
+    let cloudPushTimer = null;
+    let isApplyingRemoteData = false;
+    let lastCloudSyncTime = 0;
 
     const DEFAULT_STATE = {
       settings: {
-        name: 'Tomaificio Artigiano di Rossi Mario',
-        piva: '02345670441',
-        cf: 'RSSMRA80A01F526X',
-        street: 'Via dell’Industria 24',
+        name: 'DITTA INDIVIDUALE · CALZATURE & PELLETTERIA',
+        piva: '01234567890',
+        cf: '01234567890',
+        street: "Via dell'Artigianato 15",
         cap: '63812',
         city: 'Montegranaro',
         prov: 'FM',
-        pec: 'tomaificiorossi@pec.it',
-        phone: 'Tel. 0734 890123',
-        bank: 'Intesa Sanpaolo',
-        iban: 'IT60X0542811101000000123456',
+        pec: 'ditta@pec.it',
+        phone: 'Tel. 0734 123456',
+        bank: 'Banca locale',
+        iban: '',
         vatMode: '22',
         defaultCausale: 'C/Lavorazione',
         defaultTrasporto: 'Mittente',
         bollaStartNum: 1,
-        fatturaStartNum: 1
+        fatturaStartNum: 1,
+        autoDownloadJson: false,
+        lastSavedOperation: ''
       },
       clients: [
         {
           id: 'cli_1',
-          name: 'CALZATURIFICIO MODA MARCHE S.R.L.',
-          piva: '01876540449',
-          cf: '01876540449',
+          name: 'CALZATURIFICIO ADRIATICO S.R.L.',
+          piva: '01987650441',
+          cf: '01987650441',
           sdi: 'M5UXCR1',
           pec: '',
           address: 'Via Roma 118, 63821 Porto Sant’Elpidio (FM)',
@@ -714,153 +1103,886 @@
 
     function saveState() {
       try {
+        if (!isApplyingRemoteData) {
+          lastCloudSyncTime = Date.now();
+          localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!isApplyingRemoteData) {
+          schedulePushToCloud();
+        }
       } catch (e) {
         showToast('本地存储已满，请及时导出 JSON 备份', 'error');
       }
     }
 
-    // ---------------- 自动导出 JSON 备份（支持绑定手机 DDT 文件夹直写 + 自动下载兜底） ----------------
-    const DDT_HANDLE_DB = 'bolla_ddt_dir_store';
-    const DDT_HANDLE_STORE = 'handles';
-    const DDT_HANDLE_KEY = 'ddt_dir';
-    let ddtFolderHandle = null;
-
-    function getTimestampedBackupFileName() {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-      return `bolla_backup_${datePart}_${timePart}.json`;
+    // ---------------- Supabase 多用户认证与实时同步 ----------------
+    function sanitizeSupabaseUrl(raw) {
+      return String(raw || '').trim().replace(/\/+$/, '');
     }
 
-    function openHandleDB() {
+    function getSavedSupabaseConfig() {
+      const savedUrl = localStorage.getItem(SB_STORAGE_KEYS.URL);
+      const savedKey = localStorage.getItem(SB_STORAGE_KEYS.ANON_KEY);
+      return {
+        url: sanitizeSupabaseUrl(savedUrl !== null && savedUrl.trim() !== '' ? savedUrl : DEFAULT_SUPABASE_URL),
+        key: String(savedKey !== null && savedKey.trim() !== '' ? savedKey : DEFAULT_SUPABASE_ANON_KEY).trim()
+      };
+    }
+
+    function initSupabaseClient(url, key) {
+      const cleanUrl = sanitizeSupabaseUrl(url);
+      const cleanKey = String(key || '').trim();
+      if (!cleanUrl || !cleanKey) {
+        supabaseClient = null;
+        return null;
+      }
+      if (!/^https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(cleanUrl)) {
+        supabaseClient = null;
+        return null;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        supabaseClient = null;
+        return null;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
+        return supabaseClient;
+      } catch (err) {
+        console.error('Supabase 初始化失败:', err);
+        supabaseClient = null;
+        return null;
+      }
+    }
+
+    function populateAuthConfigUI() {
+      const { url, key } = getSavedSupabaseConfig();
+      const urlInput = document.getElementById('sbUrlInput');
+      const keyInput = document.getElementById('sbAnonKeyInput');
+      const dot = document.getElementById('sbConfigDot');
+      const hint = document.getElementById('sbConfigStatusHint');
+      const fields = document.getElementById('sbConfigFields');
+
+      if (urlInput) urlInput.value = url;
+      if (keyInput) keyInput.value = key;
+
+      if (url && key) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (hint) hint.textContent = '已配置 (点击修改)';
+        if (fields) fields.classList.add('hidden');
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (hint) hint.textContent = '首次使用请填写';
+        if (fields) fields.classList.remove('hidden');
+      }
+    }
+
+    function toggleSupabaseConfigBox() {
+      document.getElementById('sbConfigFields')?.classList.toggle('hidden');
+    }
+
+    function resetSupabaseConnectionDefault() {
+      localStorage.removeItem(SB_STORAGE_KEYS.URL);
+      localStorage.removeItem(SB_STORAGE_KEYS.ANON_KEY);
+      initSupabaseClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY);
+      populateAuthConfigUI();
+      showAuthError('');
+      showToast('已恢复默认 Supabase 连接配置');
+    }
+
+    function copySupabaseSqlScript() {
+      const text = SUPABASE_SQL_SCRIPT;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('建表与权限 SQL 已复制到剪贴板');
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('建表与权限 SQL 已复制到剪贴板');
+      } catch (e) {
+        showAuthError('浏览器阻止了自动复制，请手动执行建表 SQL。');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function saveSupabaseConnectionOnly() {
+      const url = sanitizeSupabaseUrl(document.getElementById('sbUrlInput')?.value);
+      const key = String(document.getElementById('sbAnonKeyInput')?.value || '').trim();
+      if (!url || !key) {
+        showAuthError('请填写完整的 Project URL 和 Anon Public Key。');
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showAuthError('Supabase SDK 未加载，请检查网络连接后刷新页面。');
+        return;
+      }
+      const client = initSupabaseClient(url, key);
+      if (!client) {
+        showAuthError('Project URL 格式无效，请填写类似 https://xxxx.supabase.co 的地址。');
+        return;
+      }
+      localStorage.setItem(SB_STORAGE_KEYS.URL, url);
+      localStorage.setItem(SB_STORAGE_KEYS.ANON_KEY, key);
+      showAuthError('');
+      populateAuthConfigUI();
+      showToast('Supabase 连接已保存');
+    }
+
+    async function testSupabaseConnection() {
+      const url = sanitizeSupabaseUrl(document.getElementById('sbUrlInput')?.value);
+      const key = String(document.getElementById('sbAnonKeyInput')?.value || '').trim();
+      if (!url || !key) {
+        showAuthError('请先填写 Project URL 和 Anon Public Key。');
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showAuthError('Supabase SDK 未加载，请检查网络或浏览器拦截插件。');
+        return;
+      }
+      const client = initSupabaseClient(url, key);
+      if (!client) {
+        showAuthError('Project URL 格式不正确，请检查是否以 https:// 开头。');
+        return;
+      }
+      showAuthError('');
+      showToast('正在测试连接...', 'info');
+      try {
+        const { error } = await client.from(SUPABASE_TABLE).select('user_id').limit(1);
+        if (error) {
+          if (error.code === '42P01' || error.code === 'PGRST205' || /could not find the table/i.test(error.message || '')) {
+            showAuthError('Supabase 已连通，但还未找到 public.user_ddt_workspaces 表（或 API Schema 缓存未刷新）。请先点“复制 SQL”并在 Supabase SQL Editor 执行。');
+          } else if (error.code === '42501' || /permission denied/i.test(error.message || '')) {
+            localStorage.setItem(SB_STORAGE_KEYS.URL, url);
+            localStorage.setItem(SB_STORAGE_KEYS.ANON_KEY, key);
+            populateAuthConfigUI();
+            showToast('Supabase 服务器已连通，请直接输入邮箱密码登录');
+          } else {
+            showAuthError(`连接响应异常：${error.message}`);
+          }
+          return;
+        }
+        localStorage.setItem(SB_STORAGE_KEYS.URL, url);
+        localStorage.setItem(SB_STORAGE_KEYS.ANON_KEY, key);
+        populateAuthConfigUI();
+        showToast('连接正常，数据表已就绪');
+      } catch (err) {
+        showAuthError(`无法连接 Supabase：${err?.message || '网络请求失败'}`);
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      showAuthError('');
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabSignup = document.getElementById('authTabSignup');
+      const btn = document.getElementById('authSubmitBtn');
+      if (mode === 'LOGIN') {
+        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        tabSignup.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btn.textContent = '立即登录并同步云端';
+      } else {
+        tabSignup.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btn.textContent = '注册账号并进入系统';
+      }
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function showAuthScreen() {
+      populateAuthConfigUI();
+      showAuthError('');
+      document.getElementById('authScreen')?.classList.remove('hidden');
+    }
+
+    function hideAuthScreen() {
+      document.getElementById('authScreen')?.classList.add('hidden');
+    }
+
+    function showSubscriptionLockScreen(subInfo, errMsg = '') {
+      const screen = document.getElementById('subscriptionLockScreen');
+      if (!screen) return;
+      document.getElementById('lockSubEmail').textContent = currentCloudUser?.email || '-';
+      document.getElementById('lockSubUserId').textContent = currentCloudUser?.id || '-';
+      document.getElementById('lockSubPlan').textContent = subInfo?.plan_name || '未开通会员';
+      const expText = subInfo?.expires_at
+        ? new Date(subInfo.expires_at).toLocaleString('zh-CN', { hour12: false })
+        : '无有效期限';
+      document.getElementById('lockSubExpires').textContent = subInfo?.is_blocked ? `已停用 (${expText})` : expText;
+
+      const errBox = document.getElementById('lockSubErrorBox');
+      if (errMsg) {
+        errBox.textContent = errMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      screen.classList.remove('hidden');
+    }
+
+    function hideSubscriptionLockScreen() {
+      document.getElementById('subscriptionLockScreen')?.classList.add('hidden');
+    }
+
+    function formatSubRemainingText(expiresAtIso) {
+      if (!expiresAtIso) return '未开通';
+      const expMs = new Date(expiresAtIso).getTime();
+      const diffMs = expMs - Date.now();
+      const dateStr = new Date(expMs).toLocaleDateString('zh-CN');
+      if (diffMs <= 0) return `已过期 (${dateStr})`;
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      return `${dateStr} (剩 ${days} 天)`;
+    }
+
+    function updateSubscriptionUI(subInfo) {
+      const headerBadge = document.getElementById('headerSubBadge');
+      const setPlan = document.getElementById('settingsSubPlan');
+      const setExp = document.getElementById('settingsSubExpires');
+      const setUid = document.getElementById('settingsSubUid');
+
+      if (setUid) setUid.textContent = currentCloudUser?.id || '-';
+      if (!subInfo) {
+        if (headerBadge) headerBadge.textContent = '未开通会员';
+        if (setPlan) setPlan.textContent = '未开通';
+        if (setExp) setExp.textContent = '-';
+        return;
+      }
+
+      const remText = formatSubRemainingText(subInfo.expires_at);
+      if (headerBadge) headerBadge.textContent = `${subInfo.plan_name || 'VIP'} · ${remText}`;
+      if (setPlan) setPlan.textContent = subInfo.plan_name || 'VIP 会员';
+      if (setExp) setExp.textContent = remText;
+    }
+
+    async function verifyUserSubscription() {
+      if (!supabaseClient || !currentCloudUser) {
+        return { active: false, sub: null, error: '未登录云端账号' };
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUBSCRIPTION_TABLE)
+          .select('user_id, email, plan_name, expires_at, is_blocked')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+
+        if (error) {
+          if (error.code === '42P01' || error.code === 'PGRST205' || /could not find the table/i.test(error.message || '')) {
+            return {
+              active: false,
+              sub: null,
+              error: '数据库尚未创建 user_subscriptions 会员表，请先点击登录框中的“复制 SQL”并在 Supabase SQL Editor 执行。'
+            };
+          }
+          return { active: false, sub: null, error: `会员校验失败：${error.message}` };
+        }
+
+        if (!data) {
+          currentSubscription = null;
+          updateSubscriptionUI(null);
+          return {
+            active: false,
+            sub: null,
+            error: '当前账号尚未分配会员有效期，请联系管理员在 Supabase user_subscriptions 表中添加并设置 expires_at。'
+          };
+        }
+
+        currentSubscription = data;
+        updateSubscriptionUI(data);
+
+        const isExpired = new Date(data.expires_at).getTime() <= Date.now();
+        if (data.is_blocked || isExpired) {
+          isSubscriptionExpiredReadOnly = true;
+          applySubscriptionAccessMode(false);
+          return { active: false, sub: data, error: '' };
+        }
+        isSubscriptionExpiredReadOnly = false;
+        applySubscriptionAccessMode(true);
+        return { active: true, sub: data, error: '' };
+      } catch (err) {
+        return { active: false, sub: null, error: `无法校验会员状态（需保持联网）：${err?.message || '网络异常'}` };
+      }
+    }
+
+    // 控制会员到期后：允许进入查看/打印/导出历史记录，但禁用开具新 Bolla 与生成新 Fattura
+    function applySubscriptionAccessMode(isActive) {
+      const banner = document.getElementById('expiredReadOnlyBanner');
+      if (banner) banner.classList.toggle('hidden', isActive);
+
+      const bollaForm = document.getElementById('bolla-form');
+      if (bollaForm) {
+        bollaForm.querySelectorAll('input, select, textarea, button[type="submit"]').forEach(el => {
+          el.disabled = !isActive;
+          if (!isActive) el.classList.add('opacity-60', 'cursor-not-allowed');
+          else el.classList.remove('opacity-60', 'cursor-not-allowed');
+        });
+      }
+
+      const savePrintBtn = document.getElementById('bolla-save-print-btn');
+      if (savePrintBtn) {
+        savePrintBtn.disabled = !isActive;
+        savePrintBtn.classList.toggle('opacity-60', !isActive);
+        savePrintBtn.classList.toggle('cursor-not-allowed', !isActive);
+      }
+
+      document.querySelectorAll('#tab-fattura button, #tab-fattura input, #tab-fattura select').forEach(el => {
+        if (el.closest('#fatture-list-container')) return;
+        if (el.textContent && el.textContent.includes('导出所有 Fattura CSV')) return;
+        el.disabled = !isActive;
+        if (!isActive) el.classList.add('opacity-60', 'cursor-not-allowed');
+        else el.classList.remove('opacity-60', 'cursor-not-allowed');
+      });
+    }
+
+    // 会员到期提示弹窗中点击“进入查看历史”：关闭提示窗并同步拉取历史单据供查看、打印、导出
+    async function enterExpiredReadOnlyMode() {
+      hideSubscriptionLockScreen();
+      isSubscriptionExpiredReadOnly = true;
+      applySubscriptionAccessMode(false);
+      updateCloudStatusUI('ERROR', '会员已到期(只读)');
+      if (supabaseClient && currentCloudUser) {
+        await syncFromCloud(true);
+        subscribeCloudRealtime(currentCloudUser.id);
+      }
+      renderBolleList();
+      renderFattureList();
+      showToast('已进入历史记录查看模式（仅可查看/打印/导出，不能开新 Bolla）', 'info');
+    }
+
+    async function recheckSubscriptionStatus() {
+      if (!supabaseClient || !currentCloudUser) {
+        hideSubscriptionLockScreen();
+        showAuthScreen();
+        return;
+      }
+      showToast('正在刷新会员状态...', 'info');
+      const res = await verifyUserSubscription();
+      if (res.active) {
+        hideSubscriptionLockScreen();
+        updateCloudStatusUI('SYNCING', '同步中...');
+        await syncFromCloud(true);
+        subscribeCloudRealtime(currentCloudUser.id);
+        showToast('会员已激活，已恢复开单权限！');
+      } else {
+        showSubscriptionLockScreen(res.sub, res.error || '会员仍处于过期或未激活状态，请确认管理员已更新到期时间。');
+      }
+    }
+
+    async function logoutFromLockScreen() {
+      if (realtimeChannel && supabaseClient) {
+        supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut().catch(() => {});
+      }
+      currentCloudUser = null;
+      currentSubscription = null;
+      hideSubscriptionLockScreen();
+      updateCloudStatusUI('OFFLINE', '未登录');
+      showAuthScreen();
+    }
+
+    async function handleHeaderAuthAction() {
+      if (currentCloudUser && supabaseClient) {
+        openConfirmModal('退出云端登录', `确定要退出账号 ${currentCloudUser.email} 吗？退出后将返回登录界面。`, async () => {
+          if (realtimeChannel) {
+            supabaseClient.removeChannel(realtimeChannel);
+            realtimeChannel = null;
+          }
+          await supabaseClient.auth.signOut();
+          currentCloudUser = null;
+          currentSubscription = null;
+          updateCloudStatusUI('OFFLINE', '未登录');
+          showAuthScreen();
+        });
+      } else {
+        showAuthScreen();
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      showAuthError('');
+
+      const email = String(document.getElementById('authEmail')?.value || '').trim();
+      const password = String(document.getElementById('authPassword')?.value || '');
+      const sbUrl = sanitizeSupabaseUrl(document.getElementById('sbUrlInput')?.value);
+      const sbKey = String(document.getElementById('sbAnonKeyInput')?.value || '').trim();
+      const btn = document.getElementById('authSubmitBtn');
+
+      if (!sbUrl || !sbKey) {
+        document.getElementById('sbConfigFields')?.classList.remove('hidden');
+        showAuthError('请先填写 Supabase Project URL 和 Anon Public Key。');
+        return;
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showAuthError('Supabase SDK 未加载，请检查网络连接后刷新页面。');
+        return;
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showAuthError('Supabase SDK 未加载，请检查网络或先进入本地离线模式。');
+        return;
+      }
+
+      const client = initSupabaseClient(sbUrl, sbKey);
+      if (!client) {
+        showAuthError('Project URL 格式无效，请填写类似 https://xxxx.supabase.co 的地址。');
+        return;
+      }
+
+      localStorage.setItem(SB_STORAGE_KEYS.URL, sbUrl);
+      localStorage.setItem(SB_STORAGE_KEYS.ANON_KEY, sbKey);
+
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = authMode === 'LOGIN' ? '正在登录...' : '正在注册...';
+
+      try {
+        if (authMode === 'LOGIN') {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data?.user) await onCloudAuthenticated(data.user);
+        } else {
+          const { data, error } = await client.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data?.session && data?.user) {
+            await onCloudAuthenticated(data.user);
+            showToast('注册并登录成功');
+          } else {
+            showAuthError('注册成功，请前往邮箱完成验证后再登录。');
+          }
+        }
+      } catch (err) {
+        const rawMsg = err?.message || '认证失败，请检查邮箱、密码或网络';
+        if (/failed to fetch|networkerror|load failed/i.test(rawMsg)) {
+          showAuthError('无法连接到 Supabase 服务器：请检查 Project URL 是否正确、网络是否通畅，或是否被防火墙/插件拦截。');
+        } else {
+          showAuthError(rawMsg);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function onCloudAuthenticated(user) {
+      currentCloudUser = user;
+      hideAuthScreen();
+      updateCloudStatusUI('SYNCING', '校验会员...');
+
+      const subRes = await verifyUserSubscription();
+      if (!subRes.active) {
+        updateCloudStatusUI('ERROR', '会员已到期');
+        showSubscriptionLockScreen(subRes.sub, subRes.error);
+        return;
+      }
+
+      hideSubscriptionLockScreen();
+      updateCloudStatusUI('SYNCING', '同步中...');
+      await syncFromCloud(true);
+      subscribeCloudRealtime(user.id);
+    }
+
+    function updateCloudStatusUI(status, label) {
+      const dot = document.getElementById('cloudSyncDot');
+      const text = document.getElementById('cloudSyncText');
+      const emailEl = document.getElementById('headerUserEmail');
+      const authBtn = document.getElementById('headerAuthBtn');
+      const settingsStatus = document.getElementById('settingsCloudStatusText');
+      const settingsEmail = document.getElementById('settingsUserEmailDisplay');
+
+      if (text) text.textContent = label;
+      if (dot) {
+        if (status === 'SYNCED') dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        else if (status === 'SYNCING') dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+        else if (status === 'ERROR') dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+        else dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+      }
+
+      if (currentCloudUser) {
+        if (emailEl) emailEl.textContent = currentCloudUser.email;
+        if (authBtn) authBtn.textContent = '退出';
+        if (settingsStatus) settingsStatus.textContent = label;
+        if (settingsEmail) settingsEmail.textContent = `已登录：${currentCloudUser.email}`;
+      } else {
+        if (emailEl) emailEl.textContent = '未登录云端账号';
+        if (authBtn) authBtn.textContent = '登录';
+        if (settingsStatus) settingsStatus.textContent = '未连接';
+        if (settingsEmail) settingsEmail.textContent = '未登录云端账号';
+      }
+    }
+
+    function setSettingsSyncError(msg) {
+      const box = document.getElementById('settingsSyncErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function applyPayloadState(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      isApplyingRemoteData = true;
+      state = {
+        settings: { ...DEFAULT_STATE.settings, ...(payload.settings || {}) },
+        clients: Array.isArray(payload.clients) ? payload.clients : structuredClone(DEFAULT_STATE.clients),
+        bolle: Array.isArray(payload.bolle) ? payload.bolle : [],
+        fatture: Array.isArray(payload.fatture) ? payload.fatture : [],
+        priceMemory: payload.priceMemory && typeof payload.priceMemory === 'object' ? payload.priceMemory : {}
+      };
+      saveState();
+      isApplyingRemoteData = false;
+
+      populateSettingsForm();
+      refreshClientSelects();
+      if (!document.getElementById('bolla-edit-id')?.value) {
+        const bollaNumEl = document.getElementById('bolla-number');
+        if (bollaNumEl) bollaNumEl.value = getNextBollaNumber();
+      }
+      const fatNumEl = document.getElementById('fat-number');
+      if (fatNumEl) fatNumEl.value = getNextFatturaNumber();
+      renderBolleList();
+      renderFattureList();
+      renderClientsList();
+    }
+
+    async function syncFromCloud(isInitialLogin = false) {
+      if (!supabaseClient || !currentCloudUser) return;
+      updateCloudStatusUI('SYNCING', '同步中...');
+      setSettingsSyncError('');
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('payload, updated_at')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+        if (error) throw error;
+
+        if (data?.payload && typeof data.payload === 'object') {
+          const remoteTs = new Date(data.updated_at || 0).getTime() || 0;
+          const localTs = Number(localStorage.getItem(SB_STORAGE_KEYS.UPDATED_AT) || 0) || 0;
+          if (isInitialLogin || remoteTs >= localTs || state.bolle.length === 0) {
+            lastCloudSyncTime = remoteTs || Date.now();
+            localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+            applyPayloadState(data.payload);
+          } else {
+            await pushToCloudNow();
+          }
+        } else {
+          await pushToCloudNow();
+        }
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    async function pushToCloudNow() {
+      if (!supabaseClient || !currentCloudUser || isApplyingRemoteData) return;
+      updateCloudStatusUI('SYNCING', '上传中...');
+      setSettingsSyncError('');
+      try {
+        const nowIso = new Date().toISOString();
+        const { error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .upsert({
+            user_id: currentCloudUser.id,
+            payload: state,
+            updated_at: nowIso
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+        lastCloudSyncTime = Date.now();
+        localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        const msg = err?.message || String(err);
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(msg);
+      }
+    }
+
+    function schedulePushToCloud() {
+      if (!supabaseClient || !currentCloudUser || isApplyingRemoteData) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushToCloudNow();
+      }, 400);
+    }
+
+    async function manualSyncFromCloud() {
+      if (!supabaseClient || !currentCloudUser) {
+        showAuthScreen();
+        return;
+      }
+      const subRes = await verifyUserSubscription();
+      if (!subRes.active) {
+        updateCloudStatusUI('ERROR', '会员已到期');
+        showSubscriptionLockScreen(subRes.sub, subRes.error);
+        return;
+      }
+      await syncFromCloud(false);
+      showToast('会员有效，已与 Supabase 云端完成同步');
+    }
+
+    function subscribeCloudRealtime(userId) {
+      if (!supabaseClient) return;
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+      }
+      realtimeChannel = supabaseClient
+        .channel(`ddt_workspace_${userId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUPABASE_TABLE,
+            filter: `user_id=eq.${userId}`
+          },
+          (payload) => {
+            const newRow = payload.new;
+            if (!newRow || !newRow.payload) return;
+            const remoteTs = new Date(newRow.updated_at || 0).getTime() || 0;
+            if (remoteTs > lastCloudSyncTime) {
+              lastCloudSyncTime = remoteTs;
+              localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+              applyPayloadState(newRow.payload);
+              updateCloudStatusUI('SYNCED', '云端已同步');
+              showToast('收到其他设备的云端更新', 'info');
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUBSCRIPTION_TABLE,
+            filter: `user_id=eq.${userId}`
+          },
+          async () => {
+            const res = await verifyUserSubscription();
+            if (!res.active) {
+              updateCloudStatusUI('ERROR', '会员已到期');
+              showSubscriptionLockScreen(res.sub, res.error);
+            } else {
+              hideSubscriptionLockScreen();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function initSupabaseSessionOnBoot() {
+      localStorage.removeItem('ditta_supabase_offline_skip_v1');
+      const { url, key } = getSavedSupabaseConfig();
+      if (url && key) {
+        const client = initSupabaseClient(url, key);
+        if (client) {
+          try {
+            const { data } = await client.auth.getSession();
+            if (data?.session?.user) {
+              await onCloudAuthenticated(data.session.user);
+              return;
+            }
+          } catch (err) {
+            console.warn('恢复 Supabase 会话失败:', err);
+          }
+        }
+      }
+      showAuthScreen();
+    }
+
+    function subscribeCloudRealtime(userId) {
+      if (!supabaseClient) return;
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+      }
+      realtimeChannel = supabaseClient
+        .channel(`ddt_workspace_${userId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUPABASE_TABLE,
+            filter: `user_id=eq.${userId}`
+          },
+          (payload) => {
+            const newRow = payload.new;
+            if (!newRow || !newRow.payload) return;
+            const remoteTs = new Date(newRow.updated_at || 0).getTime() || 0;
+            if (remoteTs > lastCloudSyncTime) {
+              lastCloudSyncTime = remoteTs;
+              localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+              applyPayloadState(newRow.payload);
+              updateCloudStatusUI('SYNCED', '云端已同步');
+              showToast('收到其他设备的云端更新', 'info');
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function initSupabaseSessionOnBoot() {
+      const { url, key } = getSavedSupabaseConfig();
+      const skipAuth = localStorage.getItem(SB_STORAGE_KEYS.OFFLINE_SKIP) === 'true';
+      if (url && key) {
+        const client = initSupabaseClient(url, key);
+        if (client) {
+          try {
+            const { data } = await client.auth.getSession();
+            if (data?.session?.user) {
+              await onCloudAuthenticated(data.session.user);
+              return;
+            }
+          } catch (err) {
+            console.warn('恢复 Supabase 会话失败:', err);
+          }
+        }
+      }
+      if (skipAuth) {
+        hideAuthScreen();
+        updateCloudStatusUI('OFFLINE', '本地模式');
+      } else {
+        showAuthScreen();
+      }
+    }
+
+    // ---------------- 手机 DDT 文件夹自动写入与记忆 ----------------
+    const DDT_DB_NAME = 'ditta_ddt_dir_db';
+    const DDT_STORE_NAME = 'handles';
+    const DDT_HANDLE_KEY = 'ddt_folder_handle';
+    let ddtFolderHandle = null;
+
+    function openDdtHandleDb() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-        const req = indexedDB.open(DDT_HANDLE_DB, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(DDT_HANDLE_STORE)) {
-            db.createObjectStore(DDT_HANDLE_STORE);
-          }
-        };
+        const req = indexedDB.open(DDT_DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(DDT_STORE_NAME);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function persistDdtDirHandle(handle) {
+    async function saveDdtFolderHandle(handle) {
       try {
-        const db = await openHandleDB();
+        const db = await openDdtHandleDb();
         await new Promise((resolve, reject) => {
-          const tx = db.transaction(DDT_HANDLE_STORE, 'readwrite');
-          tx.objectStore(DDT_HANDLE_STORE).put(handle, DDT_HANDLE_KEY);
+          const tx = db.transaction(DDT_STORE_NAME, 'readwrite');
+          tx.objectStore(DDT_STORE_NAME).put(handle, DDT_HANDLE_KEY);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {
-        console.warn('保存 DDT 目录句柄失败:', e);
-      }
-    }
-
-    async function loadPersistedDdtDirHandle() {
-      try {
-        const db = await openHandleDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(DDT_HANDLE_STORE, 'readonly');
-          const req = tx.objectStore(DDT_HANDLE_STORE).get(DDT_HANDLE_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function verifyOrRequestHandlePermission(handle, askUser = false) {
-      if (!handle) return false;
-      try {
-        const opts = { mode: 'readwrite' };
-        if ((await handle.queryPermission(opts)) === 'granted') return true;
-        if (askUser && (await handle.requestPermission(opts)) === 'granted') return true;
-      } catch (e) {
-        console.warn('检查 DDT 文件夹权限异常:', e);
-      }
-      return false;
-    }
-
-    function updateDdtBackupStatus(msg, isBound = false, needsPermission = false) {
-      const el = document.getElementById('ddt-backup-status');
-      const regrantBtn = document.getElementById('btn-regrant-ddt');
-      if (regrantBtn) {
-        regrantBtn.classList.toggle('hidden', !needsPermission);
-      }
-      if (!el) return;
-      el.textContent = msg;
-      el.className = isBound
-        ? 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg'
-        : 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg';
+      } catch (e) {}
     }
 
     async function restoreSavedDdtFolderOnBoot() {
-      const savedHandle = await loadPersistedDdtDirHandle();
-      if (!savedHandle) return;
-      ddtFolderHandle = savedHandle;
-      const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, false);
-      if (granted) {
-        updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
-      } else {
-        updateDdtBackupStatus(`已记忆目录: ${ddtFolderHandle.name}（点击屏幕或开单确认即可自动写入）`, false, true);
-        // 监听用户打开 App 后的首次点击，自动顺带恢复 DDT 文件夹写入权限
-        const autoResumeOnce = async () => {
-          document.removeEventListener('pointerdown', autoResumeOnce);
-          if (!ddtFolderHandle) return;
-          const ok = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
-          if (ok) {
-            updateDdtBackupStatus(`已自动连接手机目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
-          }
-        };
-        document.addEventListener('pointerdown', autoResumeOnce, { once: true });
-      }
+      try {
+        const db = await openDdtHandleDb();
+        const handle = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DDT_STORE_NAME, 'readonly');
+          const req = tx.objectStore(DDT_STORE_NAME).get(DDT_HANDLE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        if (handle) {
+          ddtFolderHandle = handle;
+          const granted = await verifyOrRequestHandlePermission(handle, false);
+          updateDdtBackupStatus(
+            granted ? `已绑定目录: ${handle.name}` : `已记忆目录: ${handle.name}（待确认写入权限）`,
+            granted,
+            !granted
+          );
+        }
+      } catch (e) {}
     }
 
-    async function regrantDdtFolderPermission() {
-      if (!ddtFolderHandle) {
-        await bindMobileDdtFolder();
-        return;
+    async function verifyOrRequestHandlePermission(handle, requestWrite = false) {
+      if (!handle || !handle.queryPermission) return false;
+      const opts = { mode: 'readwrite' };
+      if ((await handle.queryPermission(opts)) === 'granted') return true;
+      if (requestWrite && (await handle.requestPermission(opts)) === 'granted') return true;
+      return false;
+    }
+
+    function updateDdtBackupStatus(text, isReady, needsRegrant) {
+      const badge = document.getElementById('ddt-backup-status');
+      const regrantBtn = document.getElementById('btn-regrant-ddt');
+      if (badge) {
+        badge.textContent = text;
+        badge.className = isReady
+          ? 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg'
+          : 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg';
       }
-      const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
-      if (granted) {
-        updateDdtBackupStatus(`已恢复绑定: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
-        await autoExportJsonBackup(true);
-      } else {
-        showToast('未获得写入权限，请重新点击“绑定手机 DDT 文件夹”', 'info');
-      }
+      if (regrantBtn) regrantBtn.classList.toggle('hidden', !needsRegrant);
     }
 
     async function bindMobileDdtFolder() {
       if (!window.showDirectoryPicker) {
-        showToast('当前环境不支持直写目录，开单时将自动按日期时间下载 JSON 备份', 'info');
-        await autoExportJsonBackup(true);
+        showToast('当前浏览器不支持直接绑定目录，将自动使用下载备份', 'info');
         return;
       }
       try {
-        ddtFolderHandle = await window.showDirectoryPicker({
-          id: 'bolla-mobile-ddt-dir',
-          mode: 'readwrite'
-        });
-        await persistDdtDirHandle(ddtFolderHandle);
-        updateDdtBackupStatus(`已永久绑定目录: ${ddtFolderHandle.name}/ (按日期时间命名保存)`, true, false);
-        await autoExportJsonBackup(true);
-        showToast(`已永久绑定手机 ${ddtFolderHandle.name} 文件夹，下次打开自动保持绑定`);
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        ddtFolderHandle = handle;
+        await saveDdtFolderHandle(handle);
+        updateDdtBackupStatus(`已绑定目录: ${handle.name}`, true, false);
+        showToast(`已绑定目录: ${handle.name}`);
       } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          showToast('绑定文件夹未完成，已保持自动下载备份', 'info');
-        }
+        if (err && err.name !== 'AbortError') showToast('绑定目录失败', 'error');
       }
     }
 
+    async function regrantDdtFolderPermission() {
+      if (!ddtFolderHandle) return;
+      const granted = await verifyOrRequestHandlePermission(ddtFolderHandle, true);
+      if (granted) {
+        updateDdtBackupStatus(`已绑定目录: ${ddtFolderHandle.name}`, true, false);
+        showToast('已恢复目录写入权限');
+      }
+    }
+
+    function getTimestampedBackupFileName() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `bolla_backup_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}.json`;
+    }
+
     async function autoExportJsonBackup(showNotice = false) {
+      if (!showNotice && !(state.settings && state.settings.autoDownloadJson === true)) {
+        return;
+      }
       const jsonStr = JSON.stringify(state, null, 2);
       const backupFileName = getTimestampedBackupFileName();
 
@@ -1161,7 +2283,10 @@
 
       const idx = container.children.length + 1;
       const codeVal = item.code || '';
-      const descVal = item.desc !== undefined ? item.desc : 'tomaia aggiuntato';
+      const defaultOp = (state.settings && typeof state.settings.lastSavedOperation === 'string')
+        ? state.settings.lastSavedOperation
+        : '';
+      const descVal = item.desc !== undefined ? item.desc : defaultOp;
       const qtyVal = (item.qty !== undefined && item.qty !== null && item.qty !== '') ? item.qty : '';
       const priceVal = (item.price !== undefined && item.price !== null && item.price !== '') ? item.price : '';
 
@@ -1190,7 +2315,7 @@
           <div class="col-span-12 w-[90%] grid grid-cols-12 gap-1.5">
             <div class="col-span-8">
               <label class="block text-[9px] leading-none text-slate-500 mb-0.5">工序 (Lavorazione)</label>
-              <input type="text" value="${esc(descVal)}" placeholder="tomaia aggiuntato"
+              <input type="text" value="${esc(descVal)}" placeholder="输入工序内容"
                 oninput="triggerTripletPriceLookup(this)"
                 class="item-desc w-full h-[22px] text-[10px] leading-none border border-slate-300 rounded-md px-2 py-0.5 bg-white" />
             </div>
@@ -1277,6 +2402,7 @@
       const parsedItems = [];
       const itemByModelMap = new Map();
       const noteTokens = [];
+      const seenNoteTokens = new Set();
 
       lines.forEach(line => {
         // 识别格式: 25960/the lisinda/29P/2.6
@@ -1291,7 +2417,10 @@
           const qtyNum = qtyMatch ? parseFloat(qtyMatch[1].replace(',', '.')) : '';
 
           const isDashPlaceholder = /^-+$/.test(notePart);
-          if (notePart && !isDashPlaceholder) noteTokens.push(notePart);
+          if (notePart && !isDashPlaceholder && !seenNoteTokens.has(notePart)) {
+            seenNoteTokens.add(notePart);
+            noteTokens.push(notePart);
+          }
           if (modelPart || qtyNum !== '') {
             const modelKey = modelPart.toLowerCase();
             if (modelKey && itemByModelMap.has(modelKey)) {
@@ -1300,9 +2429,12 @@
               const addQty = Number(qtyNum) || 0;
               existing.qty = prevQty + addQty;
             } else {
+              const defaultOp = (state.settings && typeof state.settings.lastSavedOperation === 'string')
+                ? state.settings.lastSavedOperation
+                : '';
               const entry = {
                 code: modelPart,
-                desc: 'tomaia aggiuntato',
+                desc: defaultOp,
                 qty: qtyNum,
                 price: ''
               };
@@ -1318,7 +2450,7 @@
         return false;
       }
 
-      // 1. 将 25960 等第一段内容填入备注栏
+      // 1. 将备注编号填入备注栏（支持完整保留全部不重复编号）
       if (noteTokens.length > 0) {
         const notesEl = document.getElementById('bolla-notes');
         if (notesEl) {
@@ -1347,6 +2479,9 @@
           if (c) existingRowMap.set(c, r);
         });
 
+        const fragment = document.createDocumentFragment();
+        const prevCount = container.children.length;
+
         parsedItems.forEach(item => {
           const key = (item.code || '').trim().toLowerCase();
           if (key && existingRowMap.has(key)) {
@@ -1356,16 +2491,28 @@
             const add = Number(item.qty) || 0;
             if (qtyInput) qtyInput.value = prev + add;
           } else {
+            const tempWrap = document.createElement('div');
+            const prevContainer = document.getElementById('bolla-items-container');
             addBollaItemRow(item);
-            const lastRow = container.lastElementChild;
-            if (key && lastRow) existingRowMap.set(key, lastRow);
-            const codeEl = lastRow?.querySelector('.item-code');
-            if (codeEl) triggerTripletPriceLookup(codeEl);
+            const addedRow = prevContainer.lastElementChild;
+            if (addedRow) {
+              fragment.appendChild(addedRow);
+              if (key) existingRowMap.set(key, addedRow);
+            }
           }
         });
+
+        if (fragment.childNodes.length > 0) {
+          container.appendChild(fragment);
+          renumberBollaRows();
+          for (let i = prevCount; i < container.children.length; i++) {
+            const codeEl = container.children[i]?.querySelector('.item-code');
+            if (codeEl) triggerTripletPriceLookup(codeEl);
+          }
+        }
       }
 
-      showToast(`已识别 ${parsedItems.length} 个款号（相同款号已合并双数）`);
+      showToast(`已完整解析 ${lines.length} 行，合并为 ${parsedItems.length} 个款号`);
       return true;
     }
 
@@ -1514,6 +2661,11 @@
 
     function saveBolla(event) {
       event.preventDefault();
+      if (isSubscriptionExpiredReadOnly) {
+        showToast('会员已到期，仅可查看历史记录，不能开具或修改 Bolla', 'error');
+        showSubscriptionLockScreen(currentSubscription);
+        return null;
+      }
       if (state.clients.length === 0) {
         showToast('请先在“客户档案”添加客户', 'error');
         return;
@@ -1559,6 +2711,12 @@
       if (items.length === 0) {
         showToast('请填写至少一行送货明细', 'error');
         return;
+      }
+
+      // 自动记录本次保存的最后一条非空工序作为下次默认工序
+      const lastNonEmptyOp = [...items].reverse().find(it => (it.desc || '').trim() !== '')?.desc.trim();
+      if (lastNonEmptyOp !== undefined) {
+        state.settings.lastSavedOperation = lastNonEmptyOp;
       }
 
       if (editId) {
@@ -2073,6 +3231,11 @@
     }
 
     function generateFatturaTD24() {
+      if (isSubscriptionExpiredReadOnly) {
+        showToast('会员已到期，仅可查看历史记录，不能生成新 Fattura', 'error');
+        showSubscriptionLockScreen(currentSubscription);
+        return;
+      }
       const clientId = document.getElementById('fat-client-select').value;
       const number = document.getElementById('fat-number').value.trim();
       const date = document.getElementById('fat-date').value;
@@ -2608,6 +3771,22 @@ ${lineeXml}
     }
 
     // ---------------- 3. 客户档案 CRUD ----------------
+    function getClientPriceEntries(clientId) {
+      if (!clientId) return [];
+      const prefix = `${clientId}||`;
+      const entries = [];
+      Object.entries(state.priceMemory || {}).forEach(([key, val]) => {
+        if (!key.startsWith(prefix)) return;
+        const parts = key.split('||');
+        const code = (parts[1] || '').toUpperCase();
+        const desc = parts[2] || '';
+        const price = Number(val) || 0;
+        entries.push({ key, code, desc, price });
+      });
+      entries.sort((a, b) => a.code.localeCompare(b.code) || a.desc.localeCompare(b.desc));
+      return entries;
+    }
+
     function renderClientsList() {
       const box = document.getElementById('clients-list-container');
       if (state.clients.length === 0) {
@@ -2617,14 +3796,20 @@ ${lineeXml}
 
       box.innerHTML = state.clients.map(c => {
         const unbilled = state.bolle.filter(b => b.clientId === c.id && !b.billed).length;
+        const priceCount = getClientPriceEntries(c.id).length;
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
             <div class="space-y-1">
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-extrabold text-sm text-slate-900">${esc(c.name)}</h3>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${unbilled > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}">
-                  待开票 ${unbilled}
-                </span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">
+                    价格库 ${priceCount}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${unbilled > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}">
+                    待开票 ${unbilled}
+                  </span>
+                </div>
               </div>
               <p class="text-xs text-slate-500">${esc(c.address || '未填写地址')}</p>
               <div class="pt-1.5 text-xs text-slate-600 space-y-0.5">
@@ -2633,12 +3818,123 @@ ${lineeXml}
               </div>
             </div>
             <div class="pt-2.5 border-t border-slate-100 flex justify-end gap-2">
+              <button type="button" onclick="openClientPricesModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">价格库</button>
               <button type="button" onclick="openClientModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">编辑</button>
               <button type="button" onclick="deleteClient('${c.id}')" class="px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-bold">删除</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function openClientPricesModal(clientId) {
+      const c = getClient(clientId);
+      if (!c) return;
+      document.getElementById('cp-client-id').value = clientId;
+      document.getElementById('client-prices-title').textContent = `价格库 · ${c.name}`;
+      document.getElementById('cp-search-input').value = '';
+      document.getElementById('cp-new-code').value = '';
+      document.getElementById('cp-new-desc').value = '';
+      document.getElementById('cp-new-price').value = '';
+      renderClientPricesList();
+      document.getElementById('client-prices-modal').classList.remove('hidden');
+    }
+
+    function closeClientPricesModal() {
+      document.getElementById('client-prices-modal').classList.add('hidden');
+    }
+
+    function renderClientPricesList() {
+      const clientId = document.getElementById('cp-client-id').value;
+      const q = (document.getElementById('cp-search-input')?.value || '').trim().toLowerCase();
+      const allEntries = getClientPriceEntries(clientId);
+      const list = q
+        ? allEntries.filter(it => it.code.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q))
+        : allEntries;
+
+      const countLbl = document.getElementById('cp-count-label');
+      if (countLbl) countLbl.textContent = `共 ${list.length} 条`;
+
+      const container = document.getElementById('client-prices-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">${allEntries.length === 0 ? '该客户暂无独立价格记录，请在上方添加' : '未匹配到型号或工序'}</div>`;
+        return;
+      }
+
+      const rowsHtml = list.map(it => {
+        const safeKey = esc(it.key);
+        return `
+          <tr class="border-b border-slate-100 last:border-b-0 text-xs">
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${esc(it.code || '-')}</td>
+            <td class="py-2 px-3 text-slate-700">${esc(it.desc || '-')}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap">
+              <input type="number" step="0.01" min="0.01" value="${it.price.toFixed(2)}"
+                onchange="updateClientPriceEntry('${safeKey}', this.value)"
+                class="w-20 text-right border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-emerald-700 bg-emerald-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="py-2 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="deleteClientPriceEntry('${safeKey}')"
+                class="px-2 py-1 rounded-md text-red-600 hover:bg-red-50 font-bold">
+                删除
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+              <th class="py-2 px-3">型号 (Modello)</th>
+              <th class="py-2 px-3">工序 (Lavorazione)</th>
+              <th class="py-2 px-3 text-right w-28">单价 (€)</th>
+              <th class="py-2 px-3 text-right w-20">操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function addClientPriceItem(event) {
+      event.preventDefault();
+      const clientId = document.getElementById('cp-client-id').value;
+      const code = document.getElementById('cp-new-code').value.trim();
+      const desc = document.getElementById('cp-new-desc').value.trim();
+      const price = parseFloat(document.getElementById('cp-new-price').value);
+      if (!clientId || !code || !desc || isNaN(price) || price <= 0) {
+        showToast('请填写完整的型号、工序与大于 0 的单价', 'error');
+        return;
+      }
+      rememberTripletPrice(clientId, code, desc, price);
+      saveState();
+      document.getElementById('cp-new-code').value = '';
+      document.getElementById('cp-new-desc').value = '';
+      document.getElementById('cp-new-price').value = '';
+      renderClientPricesList();
+      renderClientsList();
+      showToast(`已保存 ${code} · ${desc} (€ ${price.toFixed(2)})`);
+    }
+
+    function updateClientPriceEntry(key, rawValue) {
+      const price = parseFloat(rawValue);
+      if (isNaN(price) || price <= 0) {
+        showToast('单价必须大于 0', 'error');
+        renderClientPricesList();
+        return;
+      }
+      state.priceMemory[key] = price;
+      saveState();
+      showToast(`单价已更新为 € ${price.toFixed(2)}`);
+    }
+
+    function deleteClientPriceEntry(key) {
+      delete state.priceMemory[key];
+      saveState();
+      renderClientPricesList();
+      renderClientsList();
+      showToast('已删除该条价格记录');
     }
 
     function openClientModal(clientId = null) {
@@ -2731,6 +4027,8 @@ ${lineeXml}
       document.getElementById('set-default-trasporto').value = s.defaultTrasporto || 'Mittente';
       document.getElementById('set-bolla-start-num').value = String(Math.max(1, parseInt(s.bollaStartNum, 10) || 1)).padStart(3, '0');
       document.getElementById('set-fattura-start-num').value = String(Math.max(1, parseInt(s.fatturaStartNum, 10) || 1)).padStart(3, '0');
+      const autoDlEl = document.getElementById('set-auto-download-json');
+      if (autoDlEl) autoDlEl.checked = s.autoDownloadJson === true;
       document.getElementById('header-company-name').textContent = s.name || 'DITTA INDIVIDUALE';
     }
 
@@ -2738,7 +4036,9 @@ ${lineeXml}
       event.preventDefault();
       const parsedStartNum = Math.max(1, parseInt(document.getElementById('set-bolla-start-num').value, 10) || 1);
       const parsedFatturaStartNum = Math.max(1, parseInt(document.getElementById('set-fattura-start-num').value, 10) || 1);
+      const autoDownloadJson = document.getElementById('set-auto-download-json')?.checked === true;
       state.settings = {
+        ...state.settings,
         name: document.getElementById('set-name').value.trim(),
         piva: document.getElementById('set-piva').value.trim(),
         cf: document.getElementById('set-cf').value.trim(),
@@ -2754,7 +4054,8 @@ ${lineeXml}
         defaultCausale: document.getElementById('set-default-causale').value.trim(),
         defaultTrasporto: document.getElementById('set-default-trasporto').value.trim(),
         bollaStartNum: parsedStartNum,
-        fatturaStartNum: parsedFatturaStartNum
+        fatturaStartNum: parsedFatturaStartNum,
+        autoDownloadJson
       };
       saveState();
       populateSettingsForm();
@@ -2957,85 +4258,31 @@ ${lineeXml}
       restoreSavedDdtFolderOnBoot();
       lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
       window.addEventListener('scroll', handleHeaderAutoHide, { passive: true });
-      setupOfflineSupport();
+      setupOnlineOnlyGuard();
+      initSupabaseSessionOnBoot();
     }
 
-    // ---------------- 100% 断网离线支持（自动缓存应用页面与 Tailwind 样式资源） ----------------
-    function updateOfflineBadge() {
-      const badge = document.getElementById('offline-ready-badge');
-      if (!badge) return;
-      if (!navigator.onLine) {
-        badge.textContent = '离线模式运行中';
-        badge.className = 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold';
-      } else {
-        badge.textContent = '离线就绪';
-        badge.className = 'ml-1.5 inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
-      }
-    }
-
-    async function setupOfflineSupport() {
-      updateOfflineBadge();
-      window.addEventListener('online', () => {
-        updateOfflineBadge();
-        showToast('网络已恢复连接', 'info');
-      });
-      window.addEventListener('offline', () => {
-        updateOfflineBadge();
-        showToast('已切换为离线模式，所有开单与打印功能正常可用', 'info');
-      });
-
-      // 1. 主动利用 Cache Storage 预缓存当前页、Tailwind 脚本与字体 CSS
-      if ('caches' in window) {
-        try {
-          const cache = await caches.open('bolla-offline-v1');
-          const selfUrl = location.href.split('#')[0];
-          await cache.add(selfUrl).catch(() => {});
-          await cache.add(new Request('https://cdn.tailwindcss.com', { mode: 'no-cors' })).catch(() => {});
-          await cache.add(new Request('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap', { mode: 'no-cors' })).catch(() => {});
-        } catch (e) {
-          console.warn('预缓存离线资源跳过:', e);
-        }
-      }
-
-      // 2. 注册同源 Service Worker（优先尝试 ./sw.js，若不存在则自动通过内联脚本注册离线拦截器）
+    // ---------------- 在线会员守卫（禁止断网离线使用，并清理旧离线缓存） ----------------
+    function setupOnlineOnlyGuard() {
       if ('serviceWorker' in navigator) {
-        const swCode = `
-          const CACHE_NAME = 'bolla-offline-v1';
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              caches.match(event.request).then((cached) => {
-                const networkFetch = fetch(event.request).then((response) => {
-                  if (response && (response.status === 200 || response.type === 'opaque')) {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                  }
-                  return response;
-                }).catch(() => cached);
-                return cached || networkFetch;
-              })
-            );
-          });
-        `;
-
-        try {
-          await navigator.serviceWorker.register('./sw.js', { scope: './' });
-        } catch (err) {
-          try {
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(blob);
-            await navigator.serviceWorker.register(swUrl);
-          } catch (e) {
-            console.warn('Service Worker 注册跳过:', e);
-          }
-        }
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          regs.forEach(r => r.unregister().catch(() => {}));
+        }).catch(() => {});
       }
+      if ('caches' in window) {
+        caches.delete('bolla-offline-v1').catch(() => {});
+      }
+
+      window.addEventListener('offline', () => {
+        updateCloudStatusUI('ERROR', '网络已断开');
+        showToast('网络已断开，会员系统需保持联网使用', 'error');
+      });
+      window.addEventListener('online', async () => {
+        showToast('网络已恢复，正在重新校验会员...', 'info');
+        if (currentCloudUser) {
+          await recheckSubscriptionStatus();
+        }
+      });
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
