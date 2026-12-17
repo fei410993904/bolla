@@ -1386,9 +1386,10 @@ notify pgrst, 'reload schema';`;
         return;
       }
 
+      const planLabel = subInfo.plan_name || 'VIP 会员';
       const remText = formatSubRemainingText(subInfo.expires_at);
-      if (headerBadge) headerBadge.textContent = `${subInfo.plan_name || 'VIP'} · ${remText}`;
-      if (setPlan) setPlan.textContent = subInfo.plan_name || 'VIP 会员';
+      if (headerBadge) headerBadge.textContent = remText;
+      if (setPlan) setPlan.textContent = planLabel;
       if (setExp) setExp.textContent = remText;
     }
 
