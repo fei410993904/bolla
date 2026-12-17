@@ -260,7 +260,7 @@
                 </button>
               </div>
               <p class="text-[11px] text-slate-300 truncate">
-                <span id="headerUserEmail">未登录云端账号</span> · <span id="headerSubBadge" class="font-bold text-emerald-400">会员校验中</span> · Bolla (DDT) &amp; Fattura (TD24)
+                <span id="headerUserEmail">未登录云端账号</span> · <span id="headerSubBadge" class="font-extrabold text-emerald-400">会员校验中</span> · Bolla (DDT) &amp; Fattura (TD24)
               </p>
             </div>
           </div>
@@ -1419,7 +1419,7 @@ notify pgrst, 'reload schema';`;
       if (!subInfo) {
         if (headerBadge) {
           headerBadge.textContent = '未开通会员';
-          headerBadge.className = 'font-bold text-slate-500';
+          headerBadge.className = 'font-extrabold text-slate-400';
         }
         if (setPlan) setPlan.textContent = '未开通';
         if (setExp) setExp.textContent = '-';
@@ -1432,8 +1432,8 @@ notify pgrst, 'reload schema';`;
         const vipText = formatHeaderVipDays(subInfo.expires_at);
         headerBadge.textContent = vipText;
         headerBadge.className = vipText.includes('过期') || subInfo.is_blocked
-          ? 'font-bold text-red-600'
-          : 'font-bold text-emerald-600';
+          ? 'font-extrabold text-red-400'
+          : 'font-extrabold text-emerald-400';
       }
       if (setPlan) setPlan.textContent = planLabel;
       if (setExp) setExp.textContent = remText;
