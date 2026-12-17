@@ -194,10 +194,10 @@
           </div>
         </div>
         <div id="lockSubErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 font-semibold leading-relaxed"></div>
-        <a href="https://fei410993904.github.io/bolla/wx.png" target="_blank" rel="noopener noreferrer"
-          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+        <button type="button" onclick="openWeChatSupportModal()"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
           微信客服（续费 / 咨询）
-        </a>
+        </button>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
           <button type="button" onclick="enterExpiredReadOnlyMode()"
             class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs cursor-pointer">
@@ -567,10 +567,10 @@
             <button type="button" onclick="manualSyncFromCloud()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
               立即双向同步与校验会员
             </button>
-            <a href="https://fei410993904.github.io/bolla/wx.png" target="_blank" rel="noopener noreferrer"
+            <button type="button" onclick="openWeChatSupportModal()"
               class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center cursor-pointer">
               微信客服
-            </a>
+            </button>
             <button type="button" onclick="showAuthScreen()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
               切换账号 / 连接配置
             </button>
@@ -917,6 +917,34 @@
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">取消</button>
         <button type="button" id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 微信客服二维码弹窗（App 内直接打开） ==================== -->
+  <div id="wechat-support-modal" onclick="if(event.target===this)closeWeChatSupportModal()" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-4 text-center">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h4 class="text-base font-extrabold text-slate-900">微信客服</h4>
+        <button type="button" onclick="closeWeChatSupportModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center min-h-[220px]">
+        <img src="https://fei410993904.github.io/bolla/wx.png" alt="微信客服二维码"
+          onerror="this.classList.add('hidden'); document.getElementById('wx-qr-fallback').classList.remove('hidden');"
+          class="w-52 h-52 object-contain rounded-lg bg-white" />
+        <p id="wx-qr-fallback" class="hidden text-xs text-slate-500 py-8">
+          二维码加载失败，请点击下方按钮在浏览器打开
+        </p>
+      </div>
+      <p class="text-xs text-slate-500">长按或扫描二维码添加客服微信（续费 / 咨询）</p>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="closeWeChatSupportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
+          关闭
+        </button>
+        <a href="https://fei410993904.github.io/bolla/wx.png" target="_blank" rel="noopener noreferrer"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          外部打开原图
+        </a>
       </div>
     </div>
   </div>
@@ -2119,6 +2147,22 @@ notify pgrst, 'reload schema';`;
       if (typeof confirmAction === 'function') confirmAction();
       closeConfirmModal();
     });
+
+    function openWeChatSupportModal() {
+      const modal = document.getElementById('wechat-support-modal');
+      const img = modal?.querySelector('img');
+      const fallback = document.getElementById('wx-qr-fallback');
+      if (img) {
+        img.classList.remove('hidden');
+        img.src = 'https://fei410993904.github.io/bolla/wx.png?t=' + Date.now();
+      }
+      if (fallback) fallback.classList.add('hidden');
+      modal?.classList.remove('hidden');
+    }
+
+    function closeWeChatSupportModal() {
+      document.getElementById('wechat-support-modal')?.classList.add('hidden');
+    }
 
     // ---------------- 三元组（客户 + 型号 + 工序）单价记忆 ----------------
     function makePriceTripletKey(clientId, code, desc) {
