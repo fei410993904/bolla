@@ -48,24 +48,32 @@
       .bolla-print-sheet {
         width: 100% !important;
         max-width: 194mm !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: 280mm !important;
+        min-height: 238mm !important;
+        max-height: 274mm !important;
         display: flex !important;
         flex-direction: column !important;
         margin: 0 auto !important;
         padding: 0 !important;
         box-sizing: border-box !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
       .bolla-print-footer {
-        margin-top: 10px !important;
-        gap: 7px !important;
+        margin-top: auto !important;
+        padding-top: 6px !important;
+        gap: 6px !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
+      }
+      @supports (-webkit-touch-callout: none) {
+        .bolla-print-sheet {
+          min-height: 228mm !important;
+          max-height: 266mm !important;
+        }
+        .bolla-print-footer {
+          padding-top: 4px !important;
+          gap: 5px !important;
+        }
       }
     }
 
