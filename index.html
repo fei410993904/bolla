@@ -15,11 +15,11 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* 打印专控样式：确保单页 A4 完整输出，绝不产生多余空白页 */
+    /* 打印专控样式：兼容安卓 & 苹果 iOS，单页 A4 不产生多余空白页且页尾贴底 */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 6mm 8mm;
+        margin: 6mm 7mm;
       }
       html, body {
         width: 100% !important;
@@ -40,29 +40,35 @@
         display: block !important;
         position: static !important;
         width: 100% !important;
-        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
       }
       .bolla-print-sheet {
-        width: 100% !important;
-        max-width: 194mm !important;
-        min-height: 256mm !important;
+        width: 196mm !important;
+        max-width: 196mm !important;
+        height: 276mm !important;
+        min-height: 276mm !important;
+        max-height: 282mm !important;
         display: flex !important;
         flex-direction: column !important;
         margin: 0 auto !important;
         padding: 0 !important;
         box-sizing: border-box !important;
-        page-break-inside: avoid !important;
+        overflow: hidden !important;
         break-inside: avoid !important;
-        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
         break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .bolla-print-sheet table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
       }
       .bolla-print-footer {
         margin-top: auto !important;
-        padding-top: 8px !important;
-        gap: 7px !important;
+        gap: 6px !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
@@ -3034,12 +3040,11 @@ notify pgrst, 'reload schema';`;
 
       const items = b.items || [];
       const rowCount = items.length;
-      const isDense = rowCount > 12;
-      const isCompact = rowCount > 8 && rowCount <= 12;
-      const targetMinRows = isDense ? rowCount : isCompact ? 10 : 11;
-      const rowHeight = isDense ? '20px' : isCompact ? '22px' : '24px';
-      const cellPad = isDense ? '2px 6px' : '2.5px 7px';
-      const cellFont = isDense ? '10.5px' : '11px';
+      // 超过 14 行不再补空行，防止把页尾挤到第 2 页；少行时补齐到 12 行使页尾自然贴底
+      const targetMinRows = rowCount > 14 ? rowCount : 12;
+      const rowHeight = rowCount > 14 ? '17px' : rowCount > 9 ? '20px' : '24px';
+      const cellPad = rowCount > 14 ? '2px 5px' : '2.5px 6px';
+      const cellFont = rowCount > 14 ? '9.5px' : '10.5px';
 
       const padded = [...items];
       while (padded.length < targetMinRows) padded.push({ code: '', desc: '', qty: '' });
@@ -3059,7 +3064,7 @@ notify pgrst, 'reload schema';`;
 
       const printArea = document.getElementById('print-area');
       printArea.innerHTML = `
-        <div class="bolla-print-sheet" style="font-family:'Inter', Arial, sans-serif; color:#000000; background:#ffffff; max-width:190mm; margin:0 auto; padding:1mm 0; box-sizing:border-box; display:flex; flex-direction:column; gap:7px;">
+        <div class="bolla-print-sheet" style="font-family:'Inter', Arial, sans-serif; color:#000000; background:#ffffff; max-width:190mm; margin:0 auto; padding:1mm 0; box-sizing:border-box; display:flex; flex-direction:column; gap:5px;">
           <!-- 抬头与收货方 -->
           <div style="display:flex; justify-content:space-between; gap:10px; border-bottom:1.5px solid #000000; padding-bottom:7px;">
             <div style="width:52%;">
@@ -3093,7 +3098,7 @@ notify pgrst, 'reload schema';`;
             </div>
           </div>
 
-          <!-- 明细表格 -->
+          <!-- 明细表格（保持原始行高，不拉伸） -->
           <table style="width:100%; border-collapse:collapse; border-top:1.5px solid #000000; border-bottom:1.5px solid #000000;">
             <thead>
               <tr style="background:#ffffff; border-bottom:1.5px solid #000000; font-size:10px; text-transform:uppercase; color:#000000;">
@@ -3105,29 +3110,36 @@ notify pgrst, 'reload schema';`;
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
+          <!-- 透明弹性占位，只负责把页尾推到 A4 底部，不改变表格行高 -->
+          <div style="flex:1 1 auto;"></div>
 
-          <div class="bolla-print-footer" style="display:flex; flex-direction:column; gap:8px; font-size:10px; color:#000000; page-break-inside:avoid; break-inside:avoid;">
-            ${b.notes ? `<div style="border:1px solid #000000; border-radius:4px; padding:5px 8px; font-size:10px; line-height:1.3; color:#000000; background:#ffffff; break-inside:avoid; page-break-inside:avoid;"><strong>Annotazioni:</strong> ${esc(b.notes)}</div>` : ''}
 
-            <!-- 运输信息4格 -->
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
-              <div><strong>Causale Trasporto:</strong><br />${esc(b.causale || 'C/Lavorazione')}</div>
-              <div><strong>Aspetto Esteriore:</strong><br />${esc(b.aspetto || 'Scatole')}</div>
-              <div><strong>N° Colli:</strong><br />${esc(b.colli || '-')}</div>
-              <div><strong>Trasporto a cura:</strong><br />${esc(b.trasporto || 'Mittente')}</div>
-            </div>
 
-            <!-- 签字栏，同一行并排 -->
-            <div style="display:flex; gap:10px;">
-              <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:44px; background:#ffffff;">
-                <strong>Firma Conducente / Vettore:</strong>
-              </div>
-              <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:44px; background:#ffffff;">
-                <strong>Firma Destinatario per ricevuta:</strong>
-              </div>
-            </div>
-          </div>
-        </div>
+         
+
+  <div class="bolla-print-footer" style="display:flex; flex-direction:column; gap:8px; font-size:10px; color:#000000; page-break-inside:avoid;">
+ ${b.notes ? `<div style="border:1px solid #000000; border-radius:4px; padding:5px 8px; font-size:10px; line-height:1.3; color:#000000; background:#ffffff; break-inside:avoid; page-break-inside:avoid;"><strong>Annotazioni:</strong> ${esc(b.notes)}</div>` : ''}
+
+  <!-- 运输信息4格 -->
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
+    <div><strong>Causale Trasporto:</strong><br />${esc(b.causale || 'C/Lavorazione')}</div>
+    <div><strong>Aspetto Esteriore:</strong><br />${esc(b.aspetto || 'Scatole')}</div>
+    <div><strong>N° Colli:</strong><br />${esc(b.colli || '-')}</div>
+    <div><strong>Trasporto a cura:</strong><br />${esc(b.trasporto || 'Mittente')}</div>
+  </div>
+
+  <!-- 签字栏，同一行并排 -->
+  <div style="display:flex; gap:10px;">
+    <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:36px; background:#ffffff;">
+      <strong>Firma Conducente / Vettore:</strong>
+    </div>
+    <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:36px; background:#ffffff;">
+      <strong>Firma Destinatario per ricevuta:</strong>
+    </div>
+  </div>
+</div>
+
+     
       `;
 
       printArea.classList.remove('hidden');
