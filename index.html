@@ -15,11 +15,11 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* 打印专控样式：兼容安卓 & 苹果 iOS，单页 A4 不产生多余空白页且页尾贴底 */
+    /* 打印专控样式：确保单页 A4 完整输出，兼容苹果 iOS Safari 绝不产生多余空白页 */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 6mm 7mm;
+        margin: 5mm 7mm;
       }
       html, body {
         width: 100% !important;
@@ -40,34 +40,31 @@
         display: block !important;
         position: static !important;
         width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
       }
       .bolla-print-sheet {
-        width: 196mm !important;
+        width: 100% !important;
         max-width: 196mm !important;
-        height: 276mm !important;
-        min-height: 276mm !important;
-        max-height: 282mm !important;
+        max-height: 280mm !important;
+        min-height: 0 !important;
+        height: auto !important;
         display: flex !important;
         flex-direction: column !important;
         margin: 0 auto !important;
         padding: 0 !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
-        break-after: avoid !important;
-        page-break-after: avoid !important;
       }
       .bolla-print-sheet table {
-        width: 100% !important;
         table-layout: fixed !important;
-        border-collapse: collapse !important;
+        width: 100% !important;
       }
       .bolla-print-footer {
-        margin-top: auto !important;
+        margin-top: 6px !important;
         gap: 6px !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
@@ -3040,11 +3037,12 @@ notify pgrst, 'reload schema';`;
 
       const items = b.items || [];
       const rowCount = items.length;
-      // 超过 14 行不再补空行，防止把页尾挤到第 2 页；少行时补齐到 12 行使页尾自然贴底
-      const targetMinRows = rowCount > 14 ? rowCount : 12;
-      const rowHeight = rowCount > 14 ? '17px' : rowCount > 9 ? '20px' : '24px';
-      const cellPad = rowCount > 14 ? '2px 5px' : '2.5px 6px';
-      const cellFont = rowCount > 14 ? '9.5px' : '10.5px';
+      const isDense = rowCount > 11;
+      const isCompact = rowCount > 7 && rowCount <= 11;
+      const targetMinRows = isDense ? rowCount : isCompact ? 8 : 9;
+      const rowHeight = isDense ? '18px' : isCompact ? '20px' : '22px';
+      const cellPad = isDense ? '2px 5px' : '2px 6px';
+      const cellFont = isDense ? '10px' : '10.5px';
 
       const padded = [...items];
       while (padded.length < targetMinRows) padded.push({ code: '', desc: '', qty: '' });
@@ -3098,7 +3096,7 @@ notify pgrst, 'reload schema';`;
             </div>
           </div>
 
-          <!-- 明细表格（保持原始行高，不拉伸） -->
+          <!-- 明细表格 -->
           <table style="width:100%; border-collapse:collapse; border-top:1.5px solid #000000; border-bottom:1.5px solid #000000;">
             <thead>
               <tr style="background:#ffffff; border-bottom:1.5px solid #000000; font-size:10px; text-transform:uppercase; color:#000000;">
@@ -3110,8 +3108,6 @@ notify pgrst, 'reload schema';`;
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <!-- 透明弹性占位，只负责把页尾推到 A4 底部，不改变表格行高 -->
-          <div style="flex:1 1 auto;"></div>
 
 
 
