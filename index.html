@@ -684,6 +684,181 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">开 Fattura 开始号码 (默认 001)</label>
                 <input type="number" id="set-fattura-start-num" min="1" step="1" value="1" placeholder="001" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 font-bold" />
               </div>
+              <!-- Bolla A4 打印模板与自定义设置 -->
+              <div class="sm:col-span-2 pt-1">
+                <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">Bolla A4 打印模板设置</div>
+                      <div class="text-[11px] text-slate-500">选择预设排版风格或自定义显示字段、表格行数与签字栏文字</div>
+                    </div>
+                    <button type="button" onclick="resetBollaPrintTemplateDefault()"
+                      class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 cursor-pointer">
+                      恢复默认模板
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">排版风格模板</label>
+                      <select id="set-bolla-tpl-style" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold">
+                        <option value="classic">经典黑白线框 (Classic)</option>
+                        <option value="modern">现代灰底表头 (Modern)</option>
+                        <option value="compact">紧凑省纸模式 (Compact)</option>
+                        <option value="navy">深蓝商务 (Navy Business)</option>
+                        <option value="emerald">翡翠墨绿 (Emerald Print)</option>
+                        <option value="amber">暖金复古 (Amber Vintage)</option>
+                        <option value="crimson">绛红醒目 (Crimson Accent)</option>
+                        <option value="minimal">极简无竖线 (Minimal)</option>
+                        <option value="darkhdr">黑底白字表头 (Dark Header)</option>
+                        <option value="double">复古双线框 (Double Border)</option>
+                        <option value="industrial">工业蓝灰 (Industrial Slate)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">打印主标题</label>
+                      <input type="text" id="set-bolla-tpl-title" placeholder="Documento di Trasporto (D.D.T.)"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">法律依据副标题</label>
+                      <input type="text" id="set-bolla-tpl-subtitle" placeholder="D.P.R. 14/08/1996 n. 472"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">最少补齐行数</label>
+                      <input type="number" id="set-bolla-tpl-minrows" min="4" max="24" step="1" value="12"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">字号缩放 (%)</label>
+                      <input type="number" id="set-bolla-tpl-fontscale" min="80" max="125" step="5" value="100"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">签字框高度 (px)</label>
+                      <input type="number" id="set-bolla-tpl-sigheight" min="28" max="80" step="2" value="36"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">边框粗细 (px)</label>
+                      <select id="set-bolla-tpl-border" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold">
+                        <option value="1">细线 (1px)</option>
+                        <option value="1.5">标准 (1.5px)</option>
+                        <option value="2">加粗 (2px)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">左签字栏标题</label>
+                      <input type="text" id="set-bolla-tpl-sigleft" placeholder="Firma Conducente / Vettore:"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">右签字栏标题</label>
+                      <input type="text" id="set-bolla-tpl-sigright" placeholder="Firma Destinatario per ricevuta:"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">底部附加声明 / 页脚小字（选填）</label>
+                    <input type="text" id="set-bolla-tpl-footertext" placeholder="如：Merce ricevuta integra e conforme / 谢谢惠顾"
+                      class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                  </div>
+
+                  <!-- 字体颜色与本厂信息样式设置 -->
+                  <div class="bg-white border border-indigo-100 rounded-lg p-2.5 space-y-2.5">
+                    <div class="text-[11px] font-extrabold text-indigo-900">字体颜色 &amp; 本厂信息抬头样式</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">全局文字颜色</label>
+                        <input type="color" id="set-bolla-tpl-fontcolor" value="#000000"
+                          class="w-full h-8 p-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">本厂名称颜色</label>
+                        <input type="color" id="set-bolla-tpl-company-color" value="#000000"
+                          class="w-full h-8 p-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">本厂详情颜色</label>
+                        <input type="color" id="set-bolla-tpl-company-info-color" value="#000000"
+                          class="w-full h-8 p-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">本厂名称字号 (px)</label>
+                        <input type="number" id="set-bolla-tpl-company-size" min="10" max="28" step="0.5" value="14.5"
+                          class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold" />
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">本厂详情字号 (px)</label>
+                        <input type="number" id="set-bolla-tpl-company-info-size" min="7" max="16" step="0.5" value="10.5"
+                          class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">名称粗细</label>
+                        <select id="set-bolla-tpl-company-weight" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold">
+                          <option value="800">特粗 (800)</option>
+                          <option value="700">加粗 (700)</option>
+                          <option value="500">中等 (500)</option>
+                          <option value="400">常规 (400)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">名称样式</label>
+                        <select id="set-bolla-tpl-company-style" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold">
+                          <option value="normal">正体 (Normal)</option>
+                          <option value="italic">斜体 (Italic)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">名称大小写</label>
+                        <select id="set-bolla-tpl-company-transform" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold">
+                          <option value="none">默认原样</option>
+                          <option value="uppercase">全部大写</option>
+                          <option value="capitalize">首字母大写</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5 text-[11px] text-slate-700">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-riga" checked class="rounded text-indigo-600" />
+                      <span>显示序号列 (Riga)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-totalqty" class="rounded text-indigo-600" />
+                      <span>显示总数量合计行</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-dest" checked class="rounded text-indigo-600" />
+                      <span>显示送货目的地框</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-pec" class="rounded text-indigo-600" />
+                      <span>抬头显示 PEC 邮箱</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-cf" checked class="rounded text-indigo-600" />
+                      <span>抬头显示 C.F.</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="set-bolla-tpl-show-price" class="rounded text-indigo-600" />
+                      <span>打印单价与金额 (含价单)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
               <!-- 苹果系统 (iOS / iPadOS / macOS Safari) 专属 Bolla 打印设置编码 -->
               <div class="sm:col-span-2 pt-1">
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
@@ -1170,6 +1345,30 @@ notify pgrst, 'reload schema';`;
         applePrintSheetHeightMm: 268,
         applePrintRowHeightPx: 19,
         applePrintFooterGapPx: 4,
+        bollaTplStyle: 'classic',
+        bollaTplTitle: 'Documento di Trasporto (D.D.T.)',
+        bollaTplSubtitle: 'D.P.R. 14/08/1996 n. 472',
+        bollaTplMinRows: 12,
+        bollaTplFontScale: 100,
+        bollaTplSigHeight: 36,
+        bollaTplBorder: '1',
+        bollaTplSigLeft: 'Firma Conducente / Vettore:',
+        bollaTplSigRight: 'Firma Destinatario per ricevuta:',
+        bollaTplFooterText: '',
+        bollaTplShowRiga: true,
+        bollaTplShowTotalQty: false,
+        bollaTplShowDest: true,
+        bollaTplShowPec: false,
+        bollaTplShowCf: true,
+        bollaTplShowPrice: false,
+        bollaTplFontColor: '#000000',
+        bollaTplCompanySize: 14.5,
+        bollaTplCompanyWeight: '800',
+        bollaTplCompanyStyle: 'normal',
+        bollaTplCompanyTransform: 'none',
+        bollaTplCompanyColor: '#000000',
+        bollaTplCompanyInfoSize: 10.5,
+        bollaTplCompanyInfoColor: '#000000',
         lastSavedOperation: ''
       },
       clients: [
@@ -3216,31 +3415,111 @@ notify pgrst, 'reload schema';`;
       const b = state.bolle.find(x => x.id === bollaId);
       if (!b) return;
       const client = getClient(b.clientId) || {};
-      const s = state.settings;
+      const s = state.settings || {};
+
+      // 读取 Bolla 打印模板设置
+      const tplStyle = s.bollaTplStyle || 'classic';
+      const tplTitle = (s.bollaTplTitle !== undefined && s.bollaTplTitle !== '') ? s.bollaTplTitle : 'Documento di Trasporto (D.D.T.)';
+      const tplSubtitle = (s.bollaTplSubtitle !== undefined) ? s.bollaTplSubtitle : 'D.P.R. 14/08/1996 n. 472';
+      const tplMinRows = Math.min(24, Math.max(4, parseInt(s.bollaTplMinRows, 10) || 12));
+      const tplFontScale = (Math.min(125, Math.max(80, parseInt(s.bollaTplFontScale, 10) || 100))) / 100;
+      const tplSigHeight = Math.min(80, Math.max(28, parseInt(s.bollaTplSigHeight, 10) || 36));
+      const tplBorder = `${parseFloat(s.bollaTplBorder) || 1}px`;
+      const tplSigLeft = s.bollaTplSigLeft !== undefined ? s.bollaTplSigLeft : 'Firma Conducente / Vettore:';
+      const tplSigRight = s.bollaTplSigRight !== undefined ? s.bollaTplSigRight : 'Firma Destinatario per ricevuta:';
+      const tplFooterText = (s.bollaTplFooterText || '').trim();
+      const showRiga = s.bollaTplShowRiga !== false;
+      const showTotalQty = s.bollaTplShowTotalQty === true;
+      const showDest = s.bollaTplShowDest !== false;
+      const showPec = s.bollaTplShowPec === true;
+      const showCf = s.bollaTplShowCf !== false;
+      const showPrice = s.bollaTplShowPrice === true;
+
+      // 读取全局字体颜色与本厂信息样式
+      const fontColor = s.bollaTplFontColor || '#000000';
+      const companySize = Math.min(28, Math.max(10, parseFloat(s.bollaTplCompanySize) || 14.5));
+      const companyWeight = s.bollaTplCompanyWeight || '800';
+      const companyStyle = s.bollaTplCompanyStyle || 'normal';
+      const companyTransform = s.bollaTplCompanyTransform || 'none';
+      const companyColor = s.bollaTplCompanyColor || fontColor;
+      const companyInfoSize = Math.min(16, Math.max(7, parseFloat(s.bollaTplCompanyInfoSize) || 10.5));
+      const companyInfoColor = s.bollaTplCompanyInfoColor || fontColor;
+
+      // 11 种预设风格配色与密度
+      const THEME_MAP = {
+        classic:    { border: '#000000', boxBg: '#ffffff', thBg: '#ffffff', thColor: fontColor, zebra: '',          innerLine: '#d4d4d4', radius: '4px', noVert: false, doubleBox: false, compact: false },
+        modern:     { border: '#334155', boxBg: '#f8fafc', thBg: '#e2e8f0', thColor: fontColor, zebra: '#f8fafc',   innerLine: '#cbd5e1', radius: '6px', noVert: false, doubleBox: false, compact: false },
+        compact:    { border: '#000000', boxBg: '#ffffff', thBg: '#f3f4f6', thColor: fontColor, zebra: '',          innerLine: '#d4d4d4', radius: '2px', noVert: false, doubleBox: false, compact: true  },
+        navy:       { border: '#1e3a8a', boxBg: '#eff6ff', thBg: '#dbeafe', thColor: '#1e3a8a', zebra: '#f8fafc',   innerLine: '#bfdbfe', radius: '6px', noVert: false, doubleBox: false, compact: false },
+        emerald:    { border: '#065f46', boxBg: '#ecfdf5', thBg: '#d1fae5', thColor: '#065f46', zebra: '#f0fdf4',   innerLine: '#a7f3d0', radius: '6px', noVert: false, doubleBox: false, compact: false },
+        amber:      { border: '#92400e', boxBg: '#fffbeb', thBg: '#fef3c7', thColor: '#78350f', zebra: '#fffdf5',   innerLine: '#fde68a', radius: '4px', noVert: false, doubleBox: false, compact: false },
+        crimson:    { border: '#991b1b', boxBg: '#fef2f2', thBg: '#fee2e2', thColor: '#7f1d1d', zebra: '#fff5f5',   innerLine: '#fecaca', radius: '4px', noVert: false, doubleBox: false, compact: false },
+        minimal:    { border: '#94a3b8', boxBg: '#ffffff', thBg: '#ffffff', thColor: fontColor, zebra: '',          innerLine: '#e2e8f0', radius: '0px', noVert: true,  doubleBox: false, compact: false },
+        darkhdr:    { border: '#0f172a', boxBg: '#f8fafc', thBg: '#0f172a', thColor: '#ffffff', zebra: '#f8fafc',   innerLine: '#cbd5e1', radius: '4px', noVert: false, doubleBox: false, compact: false },
+        double:     { border: '#334155', boxBg: '#ffffff', thBg: '#f1f5f9', thColor: fontColor, zebra: '',          innerLine: '#cbd5e1', radius: '2px', noVert: false, doubleBox: true,  compact: false },
+        industrial: { border: '#475569', boxBg: '#f1f5f9', thBg: '#cbd5e1', thColor: '#0f172a', zebra: '#f8fafc',   innerLine: '#94a3b8', radius: '2px', noVert: false, doubleBox: false, compact: false }
+      };
+      const theme = THEME_MAP[tplStyle] || THEME_MAP.classic;
+      const isCompact = theme.compact;
+      const borderColor = theme.border;
+      const boxBg = theme.boxBg;
+      const thBg = theme.thBg;
+      const thColor = theme.thColor;
+      const innerLineColor = theme.innerLine;
+      const boxRadius = theme.radius;
+      const boxBorderStyle = theme.doubleBox ? `3px double ${borderColor}` : `${tplBorder} solid ${borderColor}`;
+      const vBorder = theme.noVert ? 'none' : `${tplBorder} solid ${borderColor}`;
 
       const items = b.items || [];
       const rowCount = items.length;
-      // 超过 14 行不再补空行，防止把页尾挤到第 2 页；少行时补齐到 12 行使页尾自然贴底
-      const targetMinRows = rowCount > 14 ? rowCount : 12;
-      const rowHeight = rowCount > 14 ? '17px' : rowCount > 9 ? '20px' : '24px';
-      const cellPad = rowCount > 14 ? '2px 5px' : '2.5px 6px';
-      const cellFont = rowCount > 14 ? '9.5px' : '10.5px';
+      const targetMinRows = rowCount > tplMinRows ? rowCount : tplMinRows;
+      const baseRowH = isCompact ? (rowCount > 14 ? 15 : 18) : (rowCount > 14 ? 17 : rowCount > 9 ? 20 : 24);
+      const rowHeight = `${baseRowH}px`;
+      const cellPad = isCompact ? '1.5px 4px' : (rowCount > 14 ? '2px 5px' : '2.5px 6px');
+      const fs = (px) => `${(px * tplFontScale).toFixed(1)}px`;
+      const cellFont = fs(isCompact ? 9.5 : (rowCount > 14 ? 9.5 : 10.5));
+
+      const totalQty = items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+      const totalAmount = items.reduce((sum, it) => {
+        const q = Number(it.qty) || 0;
+        const p = (it.price !== null && it.price !== undefined && it.price !== '') ? Number(it.price) : 0;
+        return sum + (q * (isNaN(p) ? 0 : p));
+      }, 0);
 
       const padded = [...items];
-      while (padded.length < targetMinRows) padded.push({ code: '', desc: '', qty: '' });
+      while (padded.length < targetMinRows) padded.push({ code: '', desc: '', qty: '', price: '' });
 
-      const rowsHtml = padded.map((it, i) => `
-        <tr style="height:${rowHeight}; border-bottom:1px solid #d4d4d4; break-inside:avoid; page-break-inside:avoid;">
-          <td style="border-left:1px solid #000000; border-right:1px solid #000000; padding:${cellPad}; text-align:center; font-size:${cellFont}; line-height:1.2; color:#000000;">${(it.code || it.desc || it.qty) ? i + 1 : '&nbsp;'}</td>
-          <td style="border-right:1px solid #000000; padding:${cellPad}; font-weight:700; font-size:${cellFont}; line-height:1.2; color:#000000;">${esc(it.code || '')}</td>
-          <td style="border-right:1px solid #000000; padding:${cellPad}; font-size:${cellFont}; line-height:1.2; color:#000000;">${esc(it.desc || '')}</td>
-          <td style="border-right:1px solid #000000; padding:${cellPad}; text-align:right; font-weight:700; font-size:${cellFont}; line-height:1.2; color:#000000;">${(it.qty !== '' && it.qty !== null && it.qty !== undefined) ? Number(it.qty).toLocaleString('it-IT') : ''}</td>
+      const rowsHtml = padded.map((it, i) => {
+        const hasContent = Boolean(it.code || it.desc || (it.qty !== '' && it.qty !== null && it.qty !== undefined));
+        const q = Number(it.qty) || 0;
+        const p = (it.price !== null && it.price !== undefined && it.price !== '') ? Number(it.price) : null;
+        const sub = (p !== null && !isNaN(p) && hasContent) ? q * p : null;
+        const zebra = (theme.zebra && i % 2 === 1) ? `background:${theme.zebra};` : '';
+        return `
+        <tr style="height:${rowHeight}; ${zebra} border-bottom:1px solid ${innerLineColor}; break-inside:avoid; page-break-inside:avoid;">
+          ${showRiga ? `<td style="border-left:${vBorder}; border-right:${vBorder}; padding:${cellPad}; text-align:center; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${hasContent ? i + 1 : '&nbsp;'}</td>` : ''}
+          <td style="${!showRiga ? `border-left:${vBorder};` : ''} border-right:${vBorder}; padding:${cellPad}; font-weight:700; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${esc(it.code || '')}</td>
+          <td style="border-right:${vBorder}; padding:${cellPad}; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${esc(it.desc || '')}</td>
+          <td style="border-right:${vBorder}; padding:${cellPad}; text-align:right; font-weight:700; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${(it.qty !== '' && it.qty !== null && it.qty !== undefined) ? Number(it.qty).toLocaleString('it-IT') : ''}</td>
+          ${showPrice ? `<td style="border-right:${vBorder}; padding:${cellPad}; text-align:right; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${(p !== null && !isNaN(p) && hasContent) ? '€ ' + formatEur(p) : ''}</td>` : ''}
+          ${showPrice ? `<td style="border-right:${vBorder}; padding:${cellPad}; text-align:right; font-weight:700; font-size:${cellFont}; line-height:1.2; color:${fontColor};">${sub !== null ? '€ ' + formatEur(sub) : ''}</td>` : ''}
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       const destAddress = (client.destinazione && client.destinazione.trim())
         ? client.destinazione
         : (client.address || '');
+
+      const tfootHtml = showTotalQty ? `
+            <tfoot>
+              <tr style="background:${thBg}; border-top:${tplBorder} solid ${borderColor}; font-size:${fs(10)}; font-weight:800; color:#000000;">
+                <td colspan="${showRiga ? 3 : 2}" style="border-left:${tplBorder} solid ${borderColor}; border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 5px' : '4px 6px'}; text-align:right;">Totale Quantità (Paia):</td>
+                <td style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 5px' : '4px 6px'}; text-align:right;">${totalQty.toLocaleString('it-IT')}</td>
+                ${showPrice ? `<td style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 5px' : '4px 6px'}; text-align:right;">Totale:</td>` : ''}
+                ${showPrice ? `<td style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 5px' : '4px 6px'}; text-align:right;">€ ${formatEur(totalAmount)}</td>` : ''}
+              </tr>
+            </tfoot>` : '';
 
       const useAppleCode = isApplePrintPlatform();
       const appleCfg = getApplePrintConfig();
@@ -3252,21 +3531,21 @@ notify pgrst, 'reload schema';`;
 
       const printArea = document.getElementById('print-area');
       printArea.innerHTML = `
-        <div class="bolla-print-sheet" style="${appleStyleVars} font-family:'Inter', Arial, sans-serif; color:#000000; background:#ffffff; max-width:190mm; margin:0 auto; padding:1mm 0; box-sizing:border-box; display:flex; flex-direction:column; gap:5px;">
+        <div class="bolla-print-sheet" style="${appleStyleVars} font-family:'Inter', Arial, sans-serif; color:${fontColor}; background:#ffffff; max-width:190mm; margin:0 auto; padding:1mm 0; box-sizing:border-box; display:flex; flex-direction:column; gap:${isCompact ? '3px' : '5px'};">
           <!-- 抬头与收货方 -->
-          <div style="display:flex; justify-content:space-between; gap:10px; border-bottom:1.5px solid #000000; padding-bottom:7px;">
+          <div style="display:flex; justify-content:space-between; gap:10px; border-bottom:1.5px solid ${borderColor}; padding-bottom:${isCompact ? '5px' : '7px'};">
             <div style="width:52%;">
-              <div style="font-size:14.5px; font-weight:800; color:#000000; line-height:1.25;">${esc(s.name)}</div>
-              <div style="font-size:10.5px; color:#000000; margin-top:3px; line-height:1.35;">
+              <div style="font-size:${fs(companySize)}; font-weight:${companyWeight}; font-style:${companyStyle}; text-transform:${companyTransform}; color:${companyColor}; line-height:1.25;">${esc(s.name)}</div>
+              <div style="font-size:${fs(companyInfoSize)}; color:${companyInfoColor}; margin-top:3px; line-height:1.35;">
                 ${esc(s.street)} - ${esc(s.cap)} ${esc(s.city)} (${esc(s.prov)})<br/>
-                P.IVA: <strong>${esc(s.piva)}</strong> · C.F.: ${esc(s.cf)}<br/>
-                ${esc(s.phone)}
+                P.IVA: <strong>${esc(s.piva)}</strong>${showCf ? ` · C.F.: ${esc(s.cf)}` : ''}<br/>
+                ${esc(s.phone)}${(showPec && s.pec) ? ` · PEC: ${esc(s.pec)}` : ''}
               </div>
             </div>
-            <div style="width:46%; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
-              <div style="font-size:9px; font-weight:700; text-transform:uppercase; color:#000000; line-height:1.2;">Spett.le / Destinatario</div>
-              <div style="font-size:12.5px; font-weight:800; color:#000000; margin-top:2px; line-height:1.25;">${esc(client.name || '')}</div>
-              <div style="font-size:10.5px; color:#000000; margin-top:2px; line-height:1.3;">
+            <div style="width:46%; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; background:${boxBg};">
+              <div style="font-size:${fs(9)}; font-weight:700; text-transform:uppercase; color:#000000; line-height:1.2;">Spett.le / Destinatario</div>
+              <div style="font-size:${fs(12.5)}; font-weight:800; color:#000000; margin-top:2px; line-height:1.25;">${esc(client.name || '')}</div>
+              <div style="font-size:${fs(10.5)}; color:#000000; margin-top:2px; line-height:1.3;">
                 ${esc(client.address || '')}<br/>
                 P.IVA: <strong>${esc(client.piva || '')}</strong>
               </div>
@@ -3275,59 +3554,61 @@ notify pgrst, 'reload schema';`;
 
           <!-- 单据编号与送货目的地 -->
           <div style="display:flex; justify-content:space-between; gap:10px;">
-            <div style="width:54%; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
-              <div style="font-size:9.5px; font-weight:700; color:#000000; text-transform:uppercase; line-height:1.2;">Documento di Trasporto (D.D.T.)</div>
-              <div style="font-size:12.5px; font-weight:800; color:#000000; margin-top:2px; line-height:1.25;">N° ${esc(b.number)} &nbsp;&nbsp; del &nbsp;&nbsp; ${formatDateIT(b.date)}</div>
-              <div style="font-size:9.5px; color:#000000; margin-top:1px; line-height:1.2;">D.P.R. 14/08/1996 n. 472</div>
+            <div style="width:${showDest ? '54%' : '100%'}; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; background:${boxBg};">
+              <div style="font-size:${fs(9.5)}; font-weight:700; color:#000000; text-transform:uppercase; line-height:1.2;">${esc(tplTitle)}</div>
+              <div style="font-size:${fs(12.5)}; font-weight:800; color:#000000; margin-top:2px; line-height:1.25;">N° ${esc(b.number)} &nbsp;&nbsp; del &nbsp;&nbsp; ${formatDateIT(b.date)}</div>
+              ${tplSubtitle ? `<div style="font-size:${fs(9.5)}; color:#000000; margin-top:1px; line-height:1.2;">${esc(tplSubtitle)}</div>` : ''}
             </div>
-            <div style="width:44%; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
-              <div style="font-size:9px; font-weight:700; color:#000000; text-transform:uppercase; line-height:1.2;">Luogo di Destinazione</div>
-              <div style="font-size:10.5px; color:#000000; margin-top:2px; line-height:1.3;">${esc(destAddress || 'Idem')}</div>
-            </div>
+            ${showDest ? `
+            <div style="width:44%; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; background:${boxBg};">
+              <div style="font-size:${fs(9)}; font-weight:700; color:#000000; text-transform:uppercase; line-height:1.2;">Luogo di Destinazione</div>
+              <div style="font-size:${fs(10.5)}; color:#000000; margin-top:2px; line-height:1.3;">${esc(destAddress || 'Idem')}</div>
+            </div>` : ''}
           </div>
 
-          <!-- 明细表格（保持原始行高，不拉伸） -->
-          <table style="width:100%; border-collapse:collapse; border-top:1.5px solid #000000; border-bottom:1.5px solid #000000;">
+          <!-- 明细表格 -->
+          <table style="width:100%; border-collapse:collapse; border-top:1.5px solid ${borderColor}; border-bottom:1.5px solid ${borderColor};">
             <thead>
-              <tr style="background:#ffffff; border-bottom:1.5px solid #000000; font-size:10px; text-transform:uppercase; color:#000000;">
-                <th style="border-left:1px solid #000000; border-right:1px solid #000000; padding:4px 6px; width:38px; text-align:center;">Riga</th>
-                <th style="border-right:1px solid #000000; padding:4px 6px; width:135px; text-align:left;">Articolo / Modello</th>
-                <th style="border-right:1px solid #000000; padding:4px 6px; text-align:left;">Descrizione Lavorazione</th>
-                <th style="border-right:1px solid #000000; padding:4px 6px; width:98px; text-align:right;">Quantità (Paia)</th>
+              <tr style="background:${thBg}; border-bottom:1.5px solid ${borderColor}; font-size:${fs(10)}; text-transform:uppercase; color:${thColor};">
+                ${showRiga ? `<th style="border-left:${tplBorder} solid ${borderColor}; border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:36px; text-align:center;">Riga</th>` : ''}
+                <th style="${!showRiga ? `border-left:${tplBorder} solid ${borderColor};` : ''} border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '115px' : '135px'}; text-align:left;">Articolo / Modello</th>
+                <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; text-align:left;">Descrizione Lavorazione</th>
+                <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '72px' : '98px'}; text-align:right;">Quantità (Paia)</th>
+                ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:68px; text-align:right;">Prezzo</th>` : ''}
+                ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:76px; text-align:right;">Importo</th>` : ''}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
+            ${tfootHtml}
           </table>
-          <!-- 透明弹性占位，只负责把页尾推到 A4 底部，不改变表格行高 -->
+
+          <!-- 透明弹性占位，只负责把页尾推到 A4 底部 -->
           <div style="flex:1 1 auto;"></div>
 
+          <div class="bolla-print-footer" style="display:flex; flex-direction:column; gap:${isCompact ? '5px' : '8px'}; font-size:${fs(10)}; color:#000000; page-break-inside:avoid;">
+            ${b.notes ? `<div style="border:${boxBorderStyle}; border-radius:${boxRadius}; padding:5px 8px; font-size:${fs(10)}; line-height:1.3; color:#000000; background:${boxBg}; break-inside:avoid; page-break-inside:avoid;"><strong>Annotazioni:</strong> ${esc(b.notes)}</div>` : ''}
 
+            <!-- 运输信息4格 -->
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; background:${boxBg};">
+              <div><strong>Causale Trasporto:</strong><br />${esc(b.causale || 'C/Lavorazione')}</div>
+              <div><strong>Aspetto Esteriore:</strong><br />${esc(b.aspetto || 'Scatole')}</div>
+              <div><strong>N° Colli:</strong><br />${esc(b.colli || '-')}</div>
+              <div><strong>Trasporto a cura:</strong><br />${esc(b.trasporto || 'Mittente')}</div>
+            </div>
 
-         
+            <!-- 签字栏 -->
+            <div style="display:flex; gap:10px;">
+              <div style="flex:1; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; min-height:${tplSigHeight}px; background:${boxBg};">
+                <strong>${esc(tplSigLeft)}</strong>
+              </div>
+              <div style="flex:1; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; min-height:${tplSigHeight}px; background:${boxBg};">
+                <strong>${esc(tplSigRight)}</strong>
+              </div>
+            </div>
 
-  <div class="bolla-print-footer" style="display:flex; flex-direction:column; gap:8px; font-size:10px; color:#000000; page-break-inside:avoid;">
- ${b.notes ? `<div style="border:1px solid #000000; border-radius:4px; padding:5px 8px; font-size:10px; line-height:1.3; color:#000000; background:#ffffff; break-inside:avoid; page-break-inside:avoid;"><strong>Annotazioni:</strong> ${esc(b.notes)}</div>` : ''}
-
-  <!-- 运输信息4格 -->
-  <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; border:1px solid #000000; border-radius:4px; padding:6px 8px; background:#ffffff;">
-    <div><strong>Causale Trasporto:</strong><br />${esc(b.causale || 'C/Lavorazione')}</div>
-    <div><strong>Aspetto Esteriore:</strong><br />${esc(b.aspetto || 'Scatole')}</div>
-    <div><strong>N° Colli:</strong><br />${esc(b.colli || '-')}</div>
-    <div><strong>Trasporto a cura:</strong><br />${esc(b.trasporto || 'Mittente')}</div>
-  </div>
-
-  <!-- 签字栏，同一行并排 -->
-  <div style="display:flex; gap:10px;">
-    <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:36px; background:#ffffff;">
-      <strong>Firma Conducente / Vettore:</strong>
-    </div>
-    <div style="flex:1; border:1px solid #000000; border-radius:4px; padding:6px 8px; min-height:36px; background:#ffffff;">
-      <strong>Firma Destinatario per ricevuta:</strong>
-    </div>
-  </div>
-</div>
-
-     
+            ${tplFooterText ? `<div style="text-align:center; font-size:${fs(9)}; color:#334155; padding-top:2px;">${esc(tplFooterText)}</div>` : ''}
+          </div>
+        </div>
       `;
 
       printArea.classList.remove('hidden');
@@ -4329,6 +4610,54 @@ ${lineeXml}
       if (appleRowhEl) appleRowhEl.value = String(Number(s.applePrintRowHeightPx) || 19);
       const appleGapEl = document.getElementById('set-apple-print-footergap');
       if (appleGapEl) appleGapEl.value = String(s.applePrintFooterGapPx !== undefined ? Number(s.applePrintFooterGapPx) : 4);
+      const tplStyleEl = document.getElementById('set-bolla-tpl-style');
+      if (tplStyleEl) tplStyleEl.value = s.bollaTplStyle || 'classic';
+      const tplTitleEl = document.getElementById('set-bolla-tpl-title');
+      if (tplTitleEl) tplTitleEl.value = s.bollaTplTitle !== undefined ? s.bollaTplTitle : 'Documento di Trasporto (D.D.T.)';
+      const tplSubEl = document.getElementById('set-bolla-tpl-subtitle');
+      if (tplSubEl) tplSubEl.value = s.bollaTplSubtitle !== undefined ? s.bollaTplSubtitle : 'D.P.R. 14/08/1996 n. 472';
+      const tplMinRowsEl = document.getElementById('set-bolla-tpl-minrows');
+      if (tplMinRowsEl) tplMinRowsEl.value = String(Number(s.bollaTplMinRows) || 12);
+      const tplFontScaleEl = document.getElementById('set-bolla-tpl-fontscale');
+      if (tplFontScaleEl) tplFontScaleEl.value = String(Number(s.bollaTplFontScale) || 100);
+      const tplSigHeightEl = document.getElementById('set-bolla-tpl-sigheight');
+      if (tplSigHeightEl) tplSigHeightEl.value = String(Number(s.bollaTplSigHeight) || 36);
+      const tplBorderEl = document.getElementById('set-bolla-tpl-border');
+      if (tplBorderEl) tplBorderEl.value = String(s.bollaTplBorder || '1');
+      const tplSigLeftEl = document.getElementById('set-bolla-tpl-sigleft');
+      if (tplSigLeftEl) tplSigLeftEl.value = s.bollaTplSigLeft !== undefined ? s.bollaTplSigLeft : 'Firma Conducente / Vettore:';
+      const tplSigRightEl = document.getElementById('set-bolla-tpl-sigright');
+      if (tplSigRightEl) tplSigRightEl.value = s.bollaTplSigRight !== undefined ? s.bollaTplSigRight : 'Firma Destinatario per ricevuta:';
+      const tplFooterTextEl = document.getElementById('set-bolla-tpl-footertext');
+      if (tplFooterTextEl) tplFooterTextEl.value = s.bollaTplFooterText || '';
+      const tplShowRigaEl = document.getElementById('set-bolla-tpl-show-riga');
+      if (tplShowRigaEl) tplShowRigaEl.checked = s.bollaTplShowRiga !== false;
+      const tplShowTotalEl = document.getElementById('set-bolla-tpl-show-totalqty');
+      if (tplShowTotalEl) tplShowTotalEl.checked = s.bollaTplShowTotalQty === true;
+      const tplShowDestEl = document.getElementById('set-bolla-tpl-show-dest');
+      if (tplShowDestEl) tplShowDestEl.checked = s.bollaTplShowDest !== false;
+      const tplShowPecEl = document.getElementById('set-bolla-tpl-show-pec');
+      if (tplShowPecEl) tplShowPecEl.checked = s.bollaTplShowPec === true;
+      const tplShowCfEl = document.getElementById('set-bolla-tpl-show-cf');
+      if (tplShowCfEl) tplShowCfEl.checked = s.bollaTplShowCf !== false;
+      const tplShowPriceEl = document.getElementById('set-bolla-tpl-show-price');
+      if (tplShowPriceEl) tplShowPriceEl.checked = s.bollaTplShowPrice === true;
+      const tplFontColorEl = document.getElementById('set-bolla-tpl-fontcolor');
+      if (tplFontColorEl) tplFontColorEl.value = s.bollaTplFontColor || '#000000';
+      const tplCompSizeEl = document.getElementById('set-bolla-tpl-company-size');
+      if (tplCompSizeEl) tplCompSizeEl.value = String(Number(s.bollaTplCompanySize) || 14.5);
+      const tplCompWeightEl = document.getElementById('set-bolla-tpl-company-weight');
+      if (tplCompWeightEl) tplCompWeightEl.value = String(s.bollaTplCompanyWeight || '800');
+      const tplCompStyleEl = document.getElementById('set-bolla-tpl-company-style');
+      if (tplCompStyleEl) tplCompStyleEl.value = s.bollaTplCompanyStyle || 'normal';
+      const tplCompTransEl = document.getElementById('set-bolla-tpl-company-transform');
+      if (tplCompTransEl) tplCompTransEl.value = s.bollaTplCompanyTransform || 'none';
+      const tplCompColorEl = document.getElementById('set-bolla-tpl-company-color');
+      if (tplCompColorEl) tplCompColorEl.value = s.bollaTplCompanyColor || '#000000';
+      const tplCompInfoSizeEl = document.getElementById('set-bolla-tpl-company-info-size');
+      if (tplCompInfoSizeEl) tplCompInfoSizeEl.value = String(Number(s.bollaTplCompanyInfoSize) || 10.5);
+      const tplCompInfoColorEl = document.getElementById('set-bolla-tpl-company-info-color');
+      if (tplCompInfoColorEl) tplCompInfoColorEl.value = s.bollaTplCompanyInfoColor || '#000000';
       document.getElementById('header-company-name').textContent = s.name || 'DITTA INDIVIDUALE';
     }
 
@@ -4360,7 +4689,31 @@ ${lineeXml}
         applePrintScale: Math.min(1.05, Math.max(0.7, parseFloat(document.getElementById('set-apple-print-scale')?.value) || 0.94)),
         applePrintSheetHeightMm: Math.min(285, Math.max(220, parseInt(document.getElementById('set-apple-print-height')?.value, 10) || 268)),
         applePrintRowHeightPx: Math.min(30, Math.max(14, parseInt(document.getElementById('set-apple-print-rowh')?.value, 10) || 19)),
-        applePrintFooterGapPx: Math.min(16, Math.max(0, parseInt(document.getElementById('set-apple-print-footergap')?.value, 10) || 4))
+        applePrintFooterGapPx: Math.min(16, Math.max(0, parseInt(document.getElementById('set-apple-print-footergap')?.value, 10) || 4)),
+        bollaTplStyle: document.getElementById('set-bolla-tpl-style')?.value || 'classic',
+        bollaTplTitle: (document.getElementById('set-bolla-tpl-title')?.value ?? 'Documento di Trasporto (D.D.T.)').trim(),
+        bollaTplSubtitle: (document.getElementById('set-bolla-tpl-subtitle')?.value ?? 'D.P.R. 14/08/1996 n. 472').trim(),
+        bollaTplMinRows: Math.min(24, Math.max(4, parseInt(document.getElementById('set-bolla-tpl-minrows')?.value, 10) || 12)),
+        bollaTplFontScale: Math.min(125, Math.max(80, parseInt(document.getElementById('set-bolla-tpl-fontscale')?.value, 10) || 100)),
+        bollaTplSigHeight: Math.min(80, Math.max(28, parseInt(document.getElementById('set-bolla-tpl-sigheight')?.value, 10) || 36)),
+        bollaTplBorder: document.getElementById('set-bolla-tpl-border')?.value || '1',
+        bollaTplSigLeft: (document.getElementById('set-bolla-tpl-sigleft')?.value ?? 'Firma Conducente / Vettore:').trim(),
+        bollaTplSigRight: (document.getElementById('set-bolla-tpl-sigright')?.value ?? 'Firma Destinatario per ricevuta:').trim(),
+        bollaTplFooterText: (document.getElementById('set-bolla-tpl-footertext')?.value || '').trim(),
+        bollaTplShowRiga: document.getElementById('set-bolla-tpl-show-riga')?.checked !== false,
+        bollaTplShowTotalQty: document.getElementById('set-bolla-tpl-show-totalqty')?.checked === true,
+        bollaTplShowDest: document.getElementById('set-bolla-tpl-show-dest')?.checked !== false,
+        bollaTplShowPec: document.getElementById('set-bolla-tpl-show-pec')?.checked === true,
+        bollaTplShowCf: document.getElementById('set-bolla-tpl-show-cf')?.checked !== false,
+        bollaTplShowPrice: document.getElementById('set-bolla-tpl-show-price')?.checked === true,
+        bollaTplFontColor: document.getElementById('set-bolla-tpl-fontcolor')?.value || '#000000',
+        bollaTplCompanySize: Math.min(28, Math.max(10, parseFloat(document.getElementById('set-bolla-tpl-company-size')?.value) || 14.5)),
+        bollaTplCompanyWeight: document.getElementById('set-bolla-tpl-company-weight')?.value || '800',
+        bollaTplCompanyStyle: document.getElementById('set-bolla-tpl-company-style')?.value || 'normal',
+        bollaTplCompanyTransform: document.getElementById('set-bolla-tpl-company-transform')?.value || 'none',
+        bollaTplCompanyColor: document.getElementById('set-bolla-tpl-company-color')?.value || '#000000',
+        bollaTplCompanyInfoSize: Math.min(16, Math.max(7, parseFloat(document.getElementById('set-bolla-tpl-company-info-size')?.value) || 10.5)),
+        bollaTplCompanyInfoColor: document.getElementById('set-bolla-tpl-company-info-color')?.value || '#000000'
       };
       saveState();
       populateSettingsForm();
@@ -4372,6 +4725,39 @@ ${lineeXml}
         fatNumInput.value = getNextFatturaNumber();
       }
       showToast('本厂设置已保存');
+    }
+
+    function resetBollaPrintTemplateDefault() {
+      state.settings = {
+        ...state.settings,
+        bollaTplStyle: 'classic',
+        bollaTplTitle: 'Documento di Trasporto (D.D.T.)',
+        bollaTplSubtitle: 'D.P.R. 14/08/1996 n. 472',
+        bollaTplMinRows: 12,
+        bollaTplFontScale: 100,
+        bollaTplSigHeight: 36,
+        bollaTplBorder: '1',
+        bollaTplSigLeft: 'Firma Conducente / Vettore:',
+        bollaTplSigRight: 'Firma Destinatario per ricevuta:',
+        bollaTplFooterText: '',
+        bollaTplShowRiga: true,
+        bollaTplShowTotalQty: false,
+        bollaTplShowDest: true,
+        bollaTplShowPec: false,
+        bollaTplShowCf: true,
+        bollaTplShowPrice: false,
+        bollaTplFontColor: '#000000',
+        bollaTplCompanySize: 14.5,
+        bollaTplCompanyWeight: '800',
+        bollaTplCompanyStyle: 'normal',
+        bollaTplCompanyTransform: 'none',
+        bollaTplCompanyColor: '#000000',
+        bollaTplCompanyInfoSize: 10.5,
+        bollaTplCompanyInfoColor: '#000000'
+      };
+      populateSettingsForm();
+      saveState();
+      showToast('已恢复默认 Bolla 打印模板');
     }
 
     function exportBackupJson() {
