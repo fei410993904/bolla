@@ -1369,6 +1369,7 @@ notify pgrst, 'reload schema';`;
         bollaTplCompanyColor: '#000000',
         bollaTplCompanyInfoSize: 10.5,
         bollaTplCompanyInfoColor: '#000000',
+        manualPasteBoxOpen: true,
         lastSavedOperation: ''
       },
       clients: [
@@ -2031,6 +2032,7 @@ notify pgrst, 'reload schema';`;
       renderBolleList();
       renderFattureList();
       renderClientsList();
+      restoreManualPasteBoxState();
     }
 
     async function syncFromCloud(isInitialLogin = false) {
@@ -2793,14 +2795,32 @@ notify pgrst, 'reload schema';`;
     }
 
     // ---------------- 智能识别剪贴板（格式: 25960/the lisinda/29P/2.6） ----------------
+    function applyManualPasteBoxState(isOpen, focusInput = false) {
+      const box = document.getElementById('clipboard-manual-box');
+      if (!box) return;
+      box.classList.toggle('hidden', !isOpen);
+      if (isOpen && focusInput) {
+        setTimeout(() => document.getElementById('clipboard-manual-input')?.focus(), 50);
+      }
+    }
+
     function toggleManualPasteBox(forceOpen = null) {
       const box = document.getElementById('clipboard-manual-box');
       if (!box) return;
-      const shouldOpen = forceOpen !== null ? forceOpen : box.classList.contains('hidden');
-      box.classList.toggle('hidden', !shouldOpen);
-      if (shouldOpen) {
-        setTimeout(() => document.getElementById('clipboard-manual-input')?.focus(), 50);
-      }
+      const currentOpen = !box.classList.contains('hidden');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !currentOpen;
+      applyManualPasteBoxState(shouldOpen, shouldOpen);
+      state.settings = {
+        ...state.settings,
+        manualPasteBoxOpen: shouldOpen
+      };
+      saveState();
+    }
+
+    function restoreManualPasteBoxState() {
+      const saved = state?.settings?.manualPasteBoxOpen;
+      const shouldOpen = typeof saved === 'boolean' ? saved : true;
+      applyManualPasteBoxState(shouldOpen, false);
     }
 
     function applyManualClipboardText() {
@@ -4953,6 +4973,7 @@ ${lineeXml}
       populateSettingsForm();
       refreshClientSelects();
       resetBollaForm();
+      restoreManualPasteBoxState();
       renderBolleList();
       renderFattureList();
       renderClientsList();
