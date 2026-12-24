@@ -70,6 +70,13 @@
         table-layout: fixed !important;
         border-collapse: collapse !important;
       }
+      .bolla-items-box {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
       .bolla-print-footer {
         margin-top: auto !important;
         gap: 6px !important;
@@ -3587,27 +3594,26 @@ notify pgrst, 'reload schema';`;
             </div>` : ''}
           </div>
 
-          <!-- 明细表格 -->
-          <table style="width:100%; border-collapse:collapse; border-top:1.5px solid ${borderColor}; border-bottom:1.5px solid ${borderColor};">
-            <thead>
-              <tr style="background:${thBg}; border-bottom:1.5px solid ${borderColor}; font-size:${fs(10)}; text-transform:uppercase; color:${thColor};">
-                ${showRiga ? `<th style="border-left:${tplBorder} solid ${borderColor}; border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:36px; text-align:center;">Riga</th>` : ''}
-                <th style="${!showRiga ? `border-left:${tplBorder} solid ${borderColor};` : ''} border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '115px' : '135px'}; text-align:left;">Articolo / Modello</th>
-                <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; text-align:left;">Descrizione Lavorazione</th>
-                <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '72px' : '98px'}; text-align:right;">Quantità (Paia)</th>
-                ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:68px; text-align:right;">Prezzo</th>` : ''}
-                ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:76px; text-align:right;">Importo</th>` : ''}
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-            ${tfootHtml}
-          </table>
-
-          <!-- 透明弹性占位，只负责把页尾推到 A4 底部 -->
-          <div style="flex:1 1 auto;"></div>
+          <!-- 明细表格外框（延伸至页尾上方） -->
+          <div class="bolla-items-box" style="flex:1 1 auto; min-height:0; display:flex; flex-direction:column; border:${boxBorderStyle}; border-radius:${boxRadius}; background:#ffffff; overflow:hidden;">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr style="background:${thBg}; border-bottom:1.5px solid ${borderColor}; font-size:${fs(10)}; text-transform:uppercase; color:${thColor};">
+                  ${showRiga ? `<th style="border-left:${tplBorder} solid ${borderColor}; border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:36px; text-align:center;">Riga</th>` : ''}
+                  <th style="${!showRiga ? `border-left:${tplBorder} solid ${borderColor};` : ''} border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '115px' : '135px'}; text-align:left;">Articolo / Modello</th>
+                  <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; text-align:left;">Descrizione Lavorazione</th>
+                  <th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:${showPrice ? '72px' : '98px'}; text-align:right;">Quantità (Paia)</th>
+                  ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:68px; text-align:right;">Prezzo</th>` : ''}
+                  ${showPrice ? `<th style="border-right:${tplBorder} solid ${borderColor}; padding:${isCompact ? '3px 4px' : '4px 6px'}; width:76px; text-align:right;">Importo</th>` : ''}
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              ${tfootHtml}
+            </table>
+          </div>
 
           <div class="bolla-print-footer" style="display:flex; flex-direction:column; gap:${isCompact ? '5px' : '8px'}; font-size:${fs(10)}; color:#000000; page-break-inside:avoid;">
-            ${b.notes ? `<div style="border:${boxBorderStyle}; border-radius:${boxRadius}; padding:5px 8px; font-size:${fs(10)}; line-height:1.3; color:#000000; background:${boxBg}; break-inside:avoid; page-break-inside:avoid;"><strong>N° bolla:</strong> ${esc(b.notes)}</div>` : ''}
+            ${b.notes ? `<div style="border:${boxBorderStyle}; border-radius:${boxRadius}; padding:10px 8px; min-height:48px; box-sizing:border-box; font-size:${fs(10)}; line-height:1.3; color:#000000; background:${boxBg}; break-inside:avoid; page-break-inside:avoid;"><strong>N° bolla:</strong> ${esc(b.notes)}</div>` : ''}
 
             <!-- 运输信息4格 -->
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; border:${boxBorderStyle}; border-radius:${boxRadius}; padding:6px 8px; background:${boxBg};">
