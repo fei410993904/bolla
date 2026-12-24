@@ -1113,28 +1113,43 @@
       <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
         <input type="hidden" id="cp-client-id" />
 
-        <!-- 新增价格条目表单 -->
-        <form onsubmit="addClientPriceItem(event)" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-          <div class="sm:col-span-4">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">型号 (Modello) *</label>
-            <input type="text" id="cp-new-code" required placeholder="如 ART-402"
-              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold" />
+        <!-- 新增价格条目表单（支持拍照/选图上传至 Supabase Storage） -->
+        <form onsubmit="addClientPriceItem(event)" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">型号 (Modello) *</label>
+              <input type="text" id="cp-new-code" required placeholder="如 ART-402"
+                class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">工序 (Lavorazione) *</label>
+              <input type="text" id="cp-new-desc" required placeholder="如 tomaia aggiuntato"
+                class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">单价 (€) *</label>
+              <input type="number" step="0.01" min="0.01" id="cp-new-price" required placeholder="0.00"
+                class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" id="cp-add-submit-btn"
+                class="w-full py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                + 添加
+              </button>
+            </div>
           </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">工序 (Lavorazione) *</label>
-            <input type="text" id="cp-new-desc" required placeholder="如 tomaia aggiuntato"
-              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">单价 (€) *</label>
-            <input type="number" step="0.01" min="0.01" id="cp-new-price" required placeholder="0.00"
-              class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold" />
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit"
-              class="w-full py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
-              + 添加
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-200/70">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[11px] font-bold text-slate-700 cursor-pointer">
+                📷 选图/拍照
+                <input type="file" id="cp-new-image-input" accept="image/*" onchange="onNewPriceImageSelected(event)" class="hidden" />
+              </label>
+              <button type="button" id="cp-new-image-clear" onclick="clearNewPriceImageDraft()" class="hidden px-2 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold cursor-pointer">
+                清除图片
+              </button>
+              <span id="cp-new-image-name" class="text-[11px] text-slate-500">可选：自动压缩后存入 Supabase Storage (price-images)</span>
+            </div>
+            <img id="cp-new-image-preview" src="" alt="预览" class="hidden w-11 h-11 object-cover rounded-lg border border-slate-300 bg-white" />
           </div>
         </form>
 
@@ -1224,7 +1239,20 @@
     </div>
   </div>
 
-  <!-- ==================== 专用 A4 打印容器 ==================== -->
+    <!-- ==================== 弹窗 C3: 款号图片大图预览 ==================== -->
+  <div id="price-image-preview-modal" onclick="if(event.target===this)closePriceImagePreview()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h4 id="price-image-preview-title" class="text-sm font-extrabold text-slate-900 truncate">款号参考图</h4>
+        <button type="button" onclick="closePriceImagePreview()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 bg-slate-900 flex items-center justify-center min-h-[240px]">
+        <img id="price-image-preview-img" src="" alt="款号参考图" class="max-h-[65vh] max-w-full object-contain rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+<!-- ==================== 专用 A4 打印容器 ==================== -->
   <div id="print-area" class="hidden"></div>
 
   <script>
@@ -1239,6 +1267,7 @@
     };
     const SUPABASE_TABLE = 'user_ddt_workspaces';
     const SUBSCRIPTION_TABLE = 'user_subscriptions';
+    const PRICE_IMAGES_BUCKET = 'price-images';
     const SUPABASE_SQL_SCRIPT = `-- 1. 业务工作区表
 create table if not exists public.user_ddt_workspaces (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -1427,7 +1456,8 @@ notify pgrst, 'reload schema';`;
       priceMemory: {
         'cli_1||art-402||tomaia aggiuntato': 4.50,
         'cli_1||art-408||tomaia aggiuntato': 5.20
-      }
+      },
+      priceImages: {}
     };
 
     let state = loadState();
@@ -1442,7 +1472,8 @@ notify pgrst, 'reload schema';`;
           clients: Array.isArray(parsed.clients) ? parsed.clients : structuredClone(DEFAULT_STATE.clients),
           bolle: Array.isArray(parsed.bolle) ? parsed.bolle : [],
           fatture: Array.isArray(parsed.fatture) ? parsed.fatture : [],
-          priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {}
+          priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {},
+          priceImages: parsed.priceImages && typeof parsed.priceImages === 'object' ? parsed.priceImages : {}
         };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -2024,7 +2055,8 @@ notify pgrst, 'reload schema';`;
         clients: Array.isArray(payload.clients) ? payload.clients : structuredClone(DEFAULT_STATE.clients),
         bolle: Array.isArray(payload.bolle) ? payload.bolle : [],
         fatture: Array.isArray(payload.fatture) ? payload.fatture : [],
-        priceMemory: payload.priceMemory && typeof payload.priceMemory === 'object' ? payload.priceMemory : {}
+        priceMemory: payload.priceMemory && typeof payload.priceMemory === 'object' ? payload.priceMemory : {},
+        priceImages: payload.priceImages && typeof payload.priceImages === 'object' ? payload.priceImages : {}
       };
       saveState();
       isApplyingRemoteData = false;
@@ -3095,16 +3127,27 @@ notify pgrst, 'reload schema';`;
         return;
       }
 
-      box.innerHTML = matches.map(m => `
+      box.innerHTML = matches.map(m => {
+        const imgKey = makePriceTripletKey(clientId, m.code, m.desc);
+        const imgPath = getPriceImagePath(imgKey);
+        const thumb = imgPath
+          ? `<img data-storage-path="${esc(imgPath)}" alt="${esc(m.code)}" class="hidden w-7 h-7 object-cover rounded border border-slate-200 shrink-0" />`
+          : '';
+        return `
         <button type="button"
           onmousedown="selectSuggestedModelCode(event, this, '${esc(m.code)}')"
           class="w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 flex items-center justify-between gap-3 border-b border-slate-100 last:border-b-0">
-          <span class="font-bold text-slate-900 whitespace-nowrap">${esc(m.code)}</span>
+          <span class="flex items-center gap-2 min-w-0">
+            ${thumb}
+            <span class="font-bold text-slate-900 whitespace-nowrap">${esc(m.code)}</span>
+          </span>
           ${m.desc ? `<span class="text-[11px] text-slate-400 truncate">${esc(m.desc)}</span>` : ''}
         </button>
-      `).join('');
+      `;
+      }).join('');
 
       box.classList.remove('hidden');
+      hydratePriceImagesInDom(box);
     }
 
     function onModelCodeInput(inputEl) {
@@ -4369,19 +4412,245 @@ ${lineeXml}
     }
 
     // ---------------- 3. 客户档案 CRUD ----------------
+    // ---------------- 客户价格库图片（Supabase Storage: price-images） ----------------
+    const signedPriceImageUrlCache = new Map();
+    let pendingNewPriceImageFile = null;
+
+    function getPriceImagePath(key) {
+      if (!state.priceImages || typeof state.priceImages !== 'object') return '';
+      const entry = state.priceImages[key];
+      if (!entry) return '';
+      return typeof entry === 'string' ? entry : (entry.path || '');
+    }
+
+    async function compressImageForUpload(file, maxSide = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('图片解码失败'));
+          img.onload = () => {
+            let w = img.width || maxSide;
+            let h = img.height || maxSide;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              if (!blob) return reject(new Error('图片压缩失败'));
+              resolve(blob);
+            }, 'image/webp', quality);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function buildStoragePriceImagePath(clientId, key) {
+      const uid = currentCloudUser?.id || 'local';
+      const safeKey = String(key || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+      return `${uid}/${clientId}/${safeKey}_${Date.now()}.webp`;
+    }
+
+    async function uploadPriceImageToSupabase(clientId, key, file) {
+      if (!supabaseClient || !currentCloudUser) {
+        throw new Error('请先登录 Supabase 账号后再上传图片');
+      }
+      const compressedBlob = await compressImageForUpload(file);
+      const oldPath = getPriceImagePath(key);
+      const newPath = buildStoragePriceImagePath(clientId, key);
+
+      const { error: upErr } = await supabaseClient.storage
+        .from(PRICE_IMAGES_BUCKET)
+        .upload(newPath, compressedBlob, {
+          contentType: 'image/webp',
+          upsert: true
+        });
+      if (upErr) throw upErr;
+
+      if (oldPath && oldPath !== newPath) {
+        supabaseClient.storage.from(PRICE_IMAGES_BUCKET).remove([oldPath]).catch(() => {});
+      }
+
+      if (!state.priceImages || typeof state.priceImages !== 'object') {
+        state.priceImages = {};
+      }
+      state.priceImages[key] = { path: newPath, updatedAt: new Date().toISOString() };
+      signedPriceImageUrlCache.delete(newPath);
+      return newPath;
+    }
+
+    async function deletePriceImageFromSupabase(key) {
+      const path = getPriceImagePath(key);
+      if (state.priceImages && state.priceImages[key]) {
+        delete state.priceImages[key];
+      }
+      if (!path) return;
+      signedPriceImageUrlCache.delete(path);
+      if (supabaseClient && currentCloudUser) {
+        await supabaseClient.storage.from(PRICE_IMAGES_BUCKET).remove([path]).catch(() => {});
+      }
+    }
+
+    async function resolvePriceImageUrl(path) {
+      if (!path) return '';
+      const cached = signedPriceImageUrlCache.get(path);
+      if (cached && cached.expiresAt > Date.now() + 60000) {
+        return cached.url;
+      }
+      if (!supabaseClient) return '';
+      const { data, error } = await supabaseClient.storage
+        .from(PRICE_IMAGES_BUCKET)
+        .createSignedUrl(path, 3600);
+      if (error || !data?.signedUrl) {
+        const pub = supabaseClient.storage.from(PRICE_IMAGES_BUCKET).getPublicUrl(path);
+        return pub?.data?.publicUrl || '';
+      }
+      signedPriceImageUrlCache.set(path, {
+        url: data.signedUrl,
+        expiresAt: Date.now() + 3600 * 1000
+      });
+      return data.signedUrl;
+    }
+
+    async function hydratePriceImagesInDom(rootEl = document) {
+      const imgs = Array.from(rootEl.querySelectorAll('img[data-storage-path]'));
+      for (const img of imgs) {
+        const path = img.getAttribute('data-storage-path');
+        if (!path) continue;
+        const url = await resolvePriceImageUrl(path);
+        if (url && img.getAttribute('data-storage-path') === path) {
+          img.src = url;
+          img.classList.remove('hidden');
+        }
+      }
+    }
+
+    function openPriceImagePreview(path, title = '款号参考图') {
+      const modal = document.getElementById('price-image-preview-modal');
+      const img = document.getElementById('price-image-preview-img');
+      const titleEl = document.getElementById('price-image-preview-title');
+      if (!modal || !img || !path) return;
+      if (titleEl) titleEl.textContent = title;
+      img.src = '';
+      modal.classList.remove('hidden');
+      resolvePriceImageUrl(path).then(url => {
+        if (url) img.src = url;
+      });
+    }
+
+    function closePriceImagePreview() {
+      document.getElementById('price-image-preview-modal')?.classList.add('hidden');
+    }
+
+    function onNewPriceImageSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      pendingNewPriceImageFile = file;
+      const nameEl = document.getElementById('cp-new-image-name');
+      const clearBtn = document.getElementById('cp-new-image-clear');
+      const preview = document.getElementById('cp-new-image-preview');
+      if (nameEl) nameEl.textContent = `已选：${file.name}`;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (preview) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function clearNewPriceImageDraft() {
+      pendingNewPriceImageFile = null;
+      const input = document.getElementById('cp-new-image-input');
+      const nameEl = document.getElementById('cp-new-image-name');
+      const clearBtn = document.getElementById('cp-new-image-clear');
+      const preview = document.getElementById('cp-new-image-preview');
+      if (input) input.value = '';
+      if (nameEl) nameEl.textContent = '可选：自动压缩后存入 Supabase Storage (price-images)';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (preview) {
+        preview.src = '';
+        preview.classList.add('hidden');
+      }
+    }
+
+    async function onRowPriceImageSelected(key, clientId, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        showToast('正在压缩并上传图片...', 'info');
+        await uploadPriceImageToSupabase(clientId, key, file);
+        saveState();
+        renderClientPricesList();
+        showToast('款号图片已上传至 Supabase Storage');
+      } catch (err) {
+        showToast(`上传失败：${err?.message || '请检查 Bucket 与权限'}`, 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
     function getClientPriceEntries(clientId) {
       if (!clientId) return [];
       const prefix = `${clientId}||`;
-      const entries = [];
+      const entryMap = new Map();
+
       Object.entries(state.priceMemory || {}).forEach(([key, val]) => {
         if (!key.startsWith(prefix)) return;
         const parts = key.split('||');
         const code = (parts[1] || '').toUpperCase();
         const desc = parts[2] || '';
-        const price = Number(val) || 0;
-        entries.push({ key, code, desc, price });
+        const num = Number(val);
+        const hasPrice = !isNaN(num) && num > 0;
+        const price = hasPrice ? num : null;
+        const imagePath = getPriceImagePath(key);
+        entryMap.set(key, { key, code, desc, price, hasPrice, imagePath, fromBollaOnly: false });
       });
-      entries.sort((a, b) => a.code.localeCompare(b.code) || a.desc.localeCompare(b.desc));
+
+      // 把已开 Bolla 但没有价格的型号也纳入客户价格库
+      (state.bolle || []).forEach(b => {
+        if (b.clientId !== clientId) return;
+        (b.items || []).forEach(it => {
+          const codeRaw = (it.code || '').trim();
+          const descRaw = (it.desc || '').trim();
+          if (!codeRaw && !descRaw) return;
+          const key = makePriceTripletKey(clientId, codeRaw, descRaw);
+          if (entryMap.has(key)) return;
+          const itemPrice = (it.price !== null && it.price !== undefined && it.price !== '') ? Number(it.price) : NaN;
+          const hasPrice = !isNaN(itemPrice) && itemPrice > 0;
+          const imagePath = getPriceImagePath(key);
+          entryMap.set(key, {
+            key,
+            code: codeRaw.toUpperCase(),
+            desc: descRaw.toLowerCase(),
+            price: hasPrice ? itemPrice : null,
+            hasPrice,
+            imagePath,
+            fromBollaOnly: !hasPrice
+          });
+        });
+      });
+
+      const entries = Array.from(entryMap.values());
+      entries.sort((a, b) => {
+        if (a.hasPrice !== b.hasPrice) return a.hasPrice ? 1 : -1;
+        return a.code.localeCompare(b.code) || a.desc.localeCompare(b.desc);
+      });
       return entries;
     }
 
@@ -4394,7 +4663,10 @@ ${lineeXml}
 
       box.innerHTML = state.clients.map(c => {
         const unbilled = state.bolle.filter(b => b.clientId === c.id && !b.billed).length;
-        const priceCount = getClientPriceEntries(c.id).length;
+        const priceEntries = getClientPriceEntries(c.id);
+        const priceCount = priceEntries.length;
+        const unpricedCount = priceEntries.filter(p => !p.hasPrice).length;
+        const imgCount = priceEntries.filter(p => p.imagePath).length;
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
             <div class="space-y-1">
@@ -4402,7 +4674,7 @@ ${lineeXml}
                 <h3 class="font-extrabold text-sm text-slate-900">${esc(c.name)}</h3>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">
-                    价格库 ${priceCount}
+                    价格库 ${priceCount}${unpricedCount ? ` · 待定价${unpricedCount}` : ''}${imgCount ? ` · 图${imgCount}` : ''}
                   </span>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${unbilled > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}">
                     待开票 ${unbilled}
@@ -4434,11 +4706,13 @@ ${lineeXml}
       document.getElementById('cp-new-code').value = '';
       document.getElementById('cp-new-desc').value = '';
       document.getElementById('cp-new-price').value = '';
+      clearNewPriceImageDraft();
       renderClientPricesList();
       document.getElementById('client-prices-modal').classList.remove('hidden');
     }
 
     function closeClientPricesModal() {
+      clearNewPriceImageDraft();
       document.getElementById('client-prices-modal').classList.add('hidden');
     }
 
@@ -4450,8 +4724,9 @@ ${lineeXml}
         ? allEntries.filter(it => it.code.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q))
         : allEntries;
 
+      const unpricedListCount = allEntries.filter(it => !it.hasPrice).length;
       const countLbl = document.getElementById('cp-count-label');
-      if (countLbl) countLbl.textContent = `共 ${list.length} 条`;
+      if (countLbl) countLbl.textContent = `共 ${list.length} 条${unpricedListCount ? `（待定价 ${unpricedListCount}）` : ''}`;
 
       const container = document.getElementById('client-prices-list');
       if (list.length === 0) {
@@ -4461,14 +4736,35 @@ ${lineeXml}
 
       const rowsHtml = list.map(it => {
         const safeKey = esc(it.key);
+        const safePath = esc(it.imagePath || '');
+        const titleText = esc(`${it.code || '-'} · ${it.desc || '-'}`);
+        const thumbHtml = it.imagePath
+          ? `<img data-storage-path="${safePath}" alt="${titleText}" onclick="openPriceImagePreview('${safePath}', '${titleText}')" class="w-11 h-11 object-cover rounded-lg border border-slate-200 bg-slate-100 cursor-pointer shrink-0" />`
+          : `<div class="w-11 h-11 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-[10px] text-slate-400 flex items-center justify-center shrink-0">无图</div>`;
         return `
           <tr class="border-b border-slate-100 last:border-b-0 text-xs">
-            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${esc(it.code || '-')}</td>
+            <td class="py-2 px-3">
+              <div class="flex items-center gap-2">
+                ${thumbHtml}
+                <label class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+                  相册
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onchange="onRowPriceImageSelected('${safeKey}', '${clientId}', event)" class="hidden" />
+                </label>
+                <label class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+                  拍照
+                  <input type="file" accept="image/*" capture="environment" onchange="onRowPriceImageSelected('${safeKey}', '${clientId}', event)" class="hidden" />
+                </label>
+              </div>
+            </td>
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
+              ${esc(it.code || '-')}
+              ${!it.hasPrice ? '<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Bolla未定价</span>' : ''}
+            </td>
             <td class="py-2 px-3 text-slate-700">${esc(it.desc || '-')}</td>
             <td class="py-2 px-3 text-right whitespace-nowrap">
-              <input type="number" step="0.01" min="0.01" value="${it.price.toFixed(2)}"
+              <input type="number" step="0.01" min="0.01" value="${it.hasPrice ? it.price.toFixed(2) : ''}" placeholder="填单价"
                 onchange="updateClientPriceEntry('${safeKey}', this.value)"
-                class="w-20 text-right border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-emerald-700 bg-emerald-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                class="w-20 text-right border ${it.hasPrice ? 'border-slate-300 text-emerald-700 bg-emerald-50/40' : 'border-amber-300 text-amber-900 bg-amber-50/70'} rounded-lg px-2 py-1 text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </td>
             <td class="py-2 px-3 text-right whitespace-nowrap">
               <button type="button" onclick="deleteClientPriceEntry('${safeKey}')"
@@ -4484,6 +4780,7 @@ ${lineeXml}
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+              <th class="py-2 px-3 w-28">参考图</th>
               <th class="py-2 px-3">型号 (Modello)</th>
               <th class="py-2 px-3">工序 (Lavorazione)</th>
               <th class="py-2 px-3 text-right w-28">单价 (€)</th>
@@ -4493,9 +4790,10 @@ ${lineeXml}
           <tbody>${rowsHtml}</tbody>
         </table>
       `;
+      hydratePriceImagesInDom(container);
     }
 
-    function addClientPriceItem(event) {
+    async function addClientPriceItem(event) {
       event.preventDefault();
       const clientId = document.getElementById('cp-client-id').value;
       const code = document.getElementById('cp-new-code').value.trim();
@@ -4505,18 +4803,49 @@ ${lineeXml}
         showToast('请填写完整的型号、工序与大于 0 的单价', 'error');
         return;
       }
-      rememberTripletPrice(clientId, code, desc, price);
-      saveState();
-      document.getElementById('cp-new-code').value = '';
-      document.getElementById('cp-new-desc').value = '';
-      document.getElementById('cp-new-price').value = '';
-      renderClientPricesList();
-      renderClientsList();
-      showToast(`已保存 ${code} · ${desc} (€ ${price.toFixed(2)})`);
+      const key = makePriceTripletKey(clientId, code, desc);
+      const btn = document.getElementById('cp-add-submit-btn');
+      const origText = btn?.textContent || '+ 添加';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '上传中...';
+      }
+      try {
+        if (pendingNewPriceImageFile) {
+          await uploadPriceImageToSupabase(clientId, key, pendingNewPriceImageFile);
+        }
+        rememberTripletPrice(clientId, code, desc, price);
+        saveState();
+        document.getElementById('cp-new-code').value = '';
+        document.getElementById('cp-new-desc').value = '';
+        document.getElementById('cp-new-price').value = '';
+        clearNewPriceImageDraft();
+        renderClientPricesList();
+        renderClientsList();
+        showToast(`已保存 ${code} · ${desc} (€ ${price.toFixed(2)})`);
+      } catch (err) {
+        showToast(`保存失败：${err?.message || '图片上传失败'}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
     }
 
     function updateClientPriceEntry(key, rawValue) {
-      const price = parseFloat(rawValue);
+      const trimmed = String(rawValue ?? '').trim();
+      if (trimmed === '') {
+        if (Object.prototype.hasOwnProperty.call(state.priceMemory || {}, key)) {
+          delete state.priceMemory[key];
+          saveState();
+          renderClientPricesList();
+          renderClientsList();
+          showToast('已清除该条价格');
+        }
+        return;
+      }
+      const price = parseFloat(trimmed);
       if (isNaN(price) || price <= 0) {
         showToast('单价必须大于 0', 'error');
         renderClientPricesList();
@@ -4524,15 +4853,18 @@ ${lineeXml}
       }
       state.priceMemory[key] = price;
       saveState();
+      renderClientPricesList();
+      renderClientsList();
       showToast(`单价已更新为 € ${price.toFixed(2)}`);
     }
 
-    function deleteClientPriceEntry(key) {
+    async function deleteClientPriceEntry(key) {
       delete state.priceMemory[key];
+      await deletePriceImageFromSupabase(key);
       saveState();
       renderClientPricesList();
       renderClientsList();
-      showToast('已删除该条价格记录');
+      showToast('已删除该条价格记录及关联图片');
     }
 
     function openClientModal(clientId = null) {
@@ -4804,7 +5136,8 @@ ${lineeXml}
             clients: Array.isArray(parsed.clients) ? parsed.clients : [],
             bolle: Array.isArray(parsed.bolle) ? parsed.bolle : [],
             fatture: Array.isArray(parsed.fatture) ? parsed.fatture : [],
-            priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {}
+            priceMemory: parsed.priceMemory && typeof parsed.priceMemory === 'object' ? parsed.priceMemory : {},
+            priceImages: parsed.priceImages && typeof parsed.priceImages === 'object' ? parsed.priceImages : {}
           };
           saveState();
           // 直接刷新界面，避免调用 initApp() 触发云端旧数据拉取覆盖
