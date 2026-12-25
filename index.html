@@ -1263,7 +1263,8 @@
     const SB_STORAGE_KEYS = {
       URL: 'ditta_supabase_url_v1',
       ANON_KEY: 'ditta_supabase_anon_key_v1',
-      UPDATED_AT: 'ditta_supabase_updated_at_v1'
+      UPDATED_AT: 'ditta_supabase_updated_at_v1',
+      TABLE_SYNC_META: 'ditta_supabase_table_sync_meta_v1'
     };
     const SUPABASE_TABLE = 'user_ddt_workspaces';
     const TBL_SETTINGS = 'company_settings';
@@ -2495,10 +2496,56 @@ notify pgrst, 'reload schema';`;
       }
     }
 
-    // 登录拉取（按需分表拉取：省流量）
-    async function syncFromCloud(isInitialLogin = false) {
+    // ---------------- 按表级云端 updated_at 同步时间戳管理 ----------------
+    // 统一只存 Supabase 云端返回的 ISO updated_at，避免手机/电脑本地时钟偏差误判
+    function getLocalTableSyncMeta() {
+      try {
+        const raw = localStorage.getItem(SB_STORAGE_KEYS.TABLE_SYNC_META);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setLocalTableSyncTime(tableName, cloudUpdatedAtIso) {
+      if (!tableName || !cloudUpdatedAtIso) return;
+      const meta = getLocalTableSyncMeta();
+      meta[tableName] = String(cloudUpdatedAtIso);
+      try {
+        localStorage.setItem(SB_STORAGE_KEYS.TABLE_SYNC_META, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    function clearLocalTableSyncMeta() {
+      try {
+        localStorage.removeItem(SB_STORAGE_KEYS.TABLE_SYNC_META);
+      } catch (e) {}
+    }
+
+    // 仅查询单表在云端的最新 updated_at（limit 1，极省流量）
+    async function fetchCloudTableMaxUpdatedAt(tableName, uid) {
+      const { data, error } = await supabaseClient
+        .from(tableName)
+        .select('updated_at')
+        .eq('user_id', uid)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.updated_at || null;
+    }
+
+    function parseIsoMs(iso) {
+      if (!iso) return 0;
+      const ms = Date.parse(iso);
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    // 登录拉取（按需分表 + 优先对比云端 updated_at）
+    async function syncFromCloud(isInitialLogin = false, forcePullAll = false) {
       if (!supabaseClient || !currentCloudUser) return;
-      updateCloudStatusUI('SYNCING', '按需同步中...');
+      updateCloudStatusUI('SYNCING', '校验云端版本...');
       setSettingsSyncError('');
       try {
         const uid = currentCloudUser.id;
@@ -2507,81 +2554,170 @@ notify pgrst, 'reload schema';`;
         const monthStart = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
         const yearStart = `${year}-01-01`;
 
-        const [settingsRes, clientsRes, bolleRes, fattureRes, pricesRes] = await Promise.all([
-          supabaseClient
+        const localMeta = getLocalTableSyncMeta();
+        const tableNames = [TBL_SETTINGS, TBL_CLIENTS, TBL_BOLLE, TBL_FATTURE, TBL_PRICE_ITEMS];
+
+        // 1. 先并发只查 5 张表各自的最新 updated_at（每表仅 1 行时间戳，几乎零流量）
+        const [tsSettings, tsClients, tsBolle, tsFatture, tsPrices] = await Promise.all(
+          tableNames.map(t => fetchCloudTableMaxUpdatedAt(t, uid))
+        );
+        const cloudTimes = {
+          [TBL_SETTINGS]: tsSettings,
+          [TBL_CLIENTS]: tsClients,
+          [TBL_BOLLE]: tsBolle,
+          [TBL_FATTURE]: tsFatture,
+          [TBL_PRICE_ITEMS]: tsPrices
+        };
+
+        // 2. 逐表对比：云端时间 vs 本地记录的云端时间
+        //    - 云端 > 本地（或本地无记录 / 强制全拉）：整表拉取覆盖本地（避免物理删除漏同步）
+        //    - 云端 == 本地：直接跳过，零数据流量，登录秒进
+        //    - 云端 < 本地：不拉取覆盖，标记需静默推送本地新数据
+        const toPull = {};
+        let hasLocalNewer = false;
+        const pulledTables = [];
+        const skippedTables = [];
+
+        tableNames.forEach(t => {
+          const cIso = cloudTimes[t];
+          const lIso = localMeta[t] || null;
+          const cMs = parseIsoMs(cIso);
+          const lMs = parseIsoMs(lIso);
+
+          if (forcePullAll) {
+            toPull[t] = true;
+          } else if (!lIso) {
+            // 本地尚无该表同步时间戳：若云端有数据则拉取；若云端也为空则跳过
+            if (cIso) toPull[t] = true;
+          } else if (cMs > lMs) {
+            toPull[t] = true;
+          } else if (cMs === lMs) {
+            toPull[t] = false;
+            skippedTables.push(t);
+          } else {
+            // cMs < lMs：本地记录的时间戳比云端新，绝不覆盖本地
+            toPull[t] = false;
+            hasLocalNewer = true;
+            skippedTables.push(t);
+          }
+        });
+
+        // 3. 按需并发拉取需要更新的表
+        const pullTasks = {};
+        if (toPull[TBL_SETTINGS]) {
+          pullTasks[TBL_SETTINGS] = supabaseClient
             .from(TBL_SETTINGS)
             .select('settings, updated_at')
             .eq('user_id', uid)
-            .maybeSingle(),
-          supabaseClient
+            .maybeSingle();
+          pulledTables.push(TBL_SETTINGS);
+        }
+        if (toPull[TBL_CLIENTS]) {
+          pullTasks[TBL_CLIENTS] = supabaseClient
             .from(TBL_CLIENTS)
             .select('*')
-            .eq('user_id', uid),
-          supabaseClient
+            .eq('user_id', uid);
+          pulledTables.push(TBL_CLIENTS);
+        }
+        if (toPull[TBL_BOLLE]) {
+          pullTasks[TBL_BOLLE] = supabaseClient
             .from(TBL_BOLLE)
             .select('*')
             .eq('user_id', uid)
             .or(`date.gte.${monthStart},billed.eq.false`)
-            .order('date', { ascending: false }),
-          supabaseClient
+            .order('date', { ascending: false });
+          pulledTables.push(TBL_BOLLE);
+        }
+        if (toPull[TBL_FATTURE]) {
+          pullTasks[TBL_FATTURE] = supabaseClient
             .from(TBL_FATTURE)
             .select('*')
             .eq('user_id', uid)
             .gte('date', yearStart)
-            .order('date', { ascending: false }),
-          supabaseClient
+            .order('date', { ascending: false });
+          pulledTables.push(TBL_FATTURE);
+        }
+        if (toPull[TBL_PRICE_ITEMS]) {
+          pullTasks[TBL_PRICE_ITEMS] = supabaseClient
             .from(TBL_PRICE_ITEMS)
-            .select('client_id, model_code, process_name, unit_price, image_path')
-            .eq('user_id', uid)
-        ]);
+            .select('client_id, model_code, process_name, unit_price, image_path, updated_at')
+            .eq('user_id', uid);
+          pulledTables.push(TBL_PRICE_ITEMS);
+        }
 
-        if (settingsRes.error) throw settingsRes.error;
-        if (clientsRes.error) throw clientsRes.error;
-        if (bolleRes.error) throw bolleRes.error;
-        if (fattureRes.error) throw fattureRes.error;
-        if (pricesRes.error) throw pricesRes.error;
+        if (pulledTables.length > 0) {
+          updateCloudStatusUI('SYNCING', `更新 ${pulledTables.length} 张表...`);
+          const keys = Object.keys(pullTasks);
+          const results = await Promise.all(keys.map(k => pullTasks[k]));
+          const resMap = {};
+          keys.forEach((k, idx) => {
+            if (results[idx].error) throw results[idx].error;
+            resMap[k] = results[idx];
+          });
 
-        const priceMemory = {};
-        const priceImages = {};
-        (pricesRes.data || []).forEach(r => {
-          const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
-          if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
-            priceMemory[key] = Number(r.unit_price);
+          isApplyingRemoteData = true;
+          if (resMap[TBL_SETTINGS]) {
+            state.settings = { ...DEFAULT_STATE.settings, ...(resMap[TBL_SETTINGS].data?.settings || {}) };
+            if (cloudTimes[TBL_SETTINGS]) setLocalTableSyncTime(TBL_SETTINGS, cloudTimes[TBL_SETTINGS]);
           }
-          if (r.image_path) {
-            priceImages[key] = { path: r.image_path };
+          if (resMap[TBL_CLIENTS]) {
+            state.clients = (resMap[TBL_CLIENTS].data || []).map(mapClientRowFromDb);
+            if (cloudTimes[TBL_CLIENTS]) setLocalTableSyncTime(TBL_CLIENTS, cloudTimes[TBL_CLIENTS]);
           }
-        });
+          if (resMap[TBL_BOLLE]) {
+            state.bolle = (resMap[TBL_BOLLE].data || []).map(mapBollaRowFromDb);
+            if (cloudTimes[TBL_BOLLE]) setLocalTableSyncTime(TBL_BOLLE, cloudTimes[TBL_BOLLE]);
+          }
+          if (resMap[TBL_FATTURE]) {
+            state.fatture = (resMap[TBL_FATTURE].data || []).map(mapFatturaRowFromDb);
+            if (cloudTimes[TBL_FATTURE]) setLocalTableSyncTime(TBL_FATTURE, cloudTimes[TBL_FATTURE]);
+          }
+          if (resMap[TBL_PRICE_ITEMS]) {
+            const priceMemory = {};
+            const priceImages = {};
+            (resMap[TBL_PRICE_ITEMS].data || []).forEach(r => {
+              const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
+              if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
+                priceMemory[key] = Number(r.unit_price);
+              }
+              if (r.image_path) {
+                priceImages[key] = { path: r.image_path };
+              }
+            });
+            state.priceMemory = priceMemory;
+            state.priceImages = priceImages;
+            if (cloudTimes[TBL_PRICE_ITEMS]) setLocalTableSyncTime(TBL_PRICE_ITEMS, cloudTimes[TBL_PRICE_ITEMS]);
+          }
+          saveState();
+          isApplyingRemoteData = false;
 
-        isApplyingRemoteData = true;
-        state = {
-          settings: { ...DEFAULT_STATE.settings, ...(settingsRes.data?.settings || {}) },
-          clients: (clientsRes.data || []).map(mapClientRowFromDb),
-          bolle: (bolleRes.data || []).map(mapBollaRowFromDb),
-          fatture: (fattureRes.data || []).map(mapFatturaRowFromDb),
-          priceMemory,
-          priceImages
-        };
-        saveState();
-        isApplyingRemoteData = false;
+          populateSettingsForm();
+          refreshClientSelects();
+          if (!document.getElementById('bolla-edit-id')?.value) {
+            const bollaNumEl = document.getElementById('bolla-number');
+            if (bollaNumEl) bollaNumEl.value = getNextBollaNumber();
+          }
+          const fatNumEl = document.getElementById('fat-number');
+          if (fatNumEl) fatNumEl.value = getNextFatturaNumber();
+          renderBolleList();
+          renderFattureList();
+          renderClientsList();
+          restoreManualPasteBoxState();
+        }
 
         lastCloudSyncTime = Date.now();
         localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
 
-        populateSettingsForm();
-        refreshClientSelects();
-        if (!document.getElementById('bolla-edit-id')?.value) {
-          const bollaNumEl = document.getElementById('bolla-number');
-          if (bollaNumEl) bollaNumEl.value = getNextBollaNumber();
+        // 若检测到本地有比云端更新的改动，不覆盖本地，静默触发一次推送
+        if (hasLocalNewer && !isSubscriptionExpiredReadOnly) {
+          updateCloudStatusUI('SYNCING', '检测到本地较新，上传中...');
+          await pushToCloudNow();
+          showToast('检测到本地有未上传改动，已自动同步至云端', 'info');
+          return;
         }
-        const fatNumEl = document.getElementById('fat-number');
-        if (fatNumEl) fatNumEl.value = getNextFatturaNumber();
-        renderBolleList();
-        renderFattureList();
-        renderClientsList();
-        restoreManualPasteBoxState();
 
-        updateCloudStatusUI('SYNCED', '云端已同步');
+        const label = pulledTables.length === 0 ? '云端一致(秒进)' : `已更新 ${pulledTables.length} 表`;
+        updateCloudStatusUI('SYNCED', label);
       } catch (err) {
         isApplyingRemoteData = false;
         updateCloudStatusUI('ERROR', '同步失败');
