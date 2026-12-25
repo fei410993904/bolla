@@ -734,7 +734,7 @@
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                     <div>
                       <label class="block text-[11px] font-semibold text-slate-700 mb-1">最少补齐行数</label>
                       <input type="number" id="set-bolla-tpl-minrows" min="4" max="24" step="1" value="12"
@@ -751,12 +751,22 @@
                         class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
                     </div>
                     <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">明细框行高 (px)</label>
+                      <input type="number" id="set-bolla-tpl-rowheight" min="0" max="45" step="1" value="0" placeholder="0=自动"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
+                    </div>
+                    <div>
                       <label class="block text-[11px] font-semibold text-slate-700 mb-1">边框粗细 (px)</label>
                       <select id="set-bolla-tpl-border" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold">
                         <option value="1">细线 (1px)</option>
                         <option value="1.5">标准 (1.5px)</option>
                         <option value="2">加粗 (2px)</option>
                       </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-700 mb-1">明细框高度 (mm, 0=自动)</label>
+                      <input type="number" id="set-bolla-tpl-itemsheight" min="0" max="240" step="1" value="0"
+                        class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-bold" />
                     </div>
                   </div>
 
@@ -1400,6 +1410,8 @@ notify pgrst, 'reload schema';`;
         bollaTplMinRows: 12,
         bollaTplFontScale: 100,
         bollaTplSigHeight: 36,
+        bollaTplRowHeight: 0,
+        bollaTplItemsHeight: 0,
         bollaTplBorder: '1',
         bollaTplSigLeft: 'Firma Conducente / Vettore:',
         bollaTplSigRight: 'Firma Destinatario per ricevuta:',
@@ -4090,6 +4102,7 @@ notify pgrst, 'reload schema';`;
       const tplMinRows = Math.min(24, Math.max(4, parseInt(s.bollaTplMinRows, 10) || 12));
       const tplFontScale = (Math.min(125, Math.max(80, parseInt(s.bollaTplFontScale, 10) || 100))) / 100;
       const tplSigHeight = Math.min(80, Math.max(28, parseInt(s.bollaTplSigHeight, 10) || 36));
+      const tplItemsHeightMm = Math.min(240, Math.max(0, parseInt(s.bollaTplItemsHeight, 10) || 0));
       const tplBorder = `${parseFloat(s.bollaTplBorder) || 1}px`;
       const tplSigLeft = s.bollaTplSigLeft !== undefined ? s.bollaTplSigLeft : 'Firma Conducente / Vettore:';
       const tplSigRight = s.bollaTplSigRight !== undefined ? s.bollaTplSigRight : 'Firma Destinatario per ricevuta:';
@@ -4151,7 +4164,8 @@ notify pgrst, 'reload schema';`;
       const items = b.items || [];
       const rowCount = items.length;
       const targetMinRows = rowCount > tplMinRows ? rowCount : tplMinRows;
-      const baseRowH = isCompact ? (rowCount > 14 ? 15 : 18) : (rowCount > 14 ? 17 : rowCount > 9 ? 20 : 24);
+      const customRowH = parseInt(s.bollaTplRowHeight, 10) || 0;
+      const baseRowH = customRowH > 0 ? Math.min(45, Math.max(12, customRowH)) : (isCompact ? (rowCount > 14 ? 15 : 18) : (rowCount > 14 ? 17 : rowCount > 9 ? 20 : 24));
       const rowHeight = `${baseRowH}px`;
       const cellPad = isCompact ? '1.5px 4px' : (rowCount > 14 ? '2px 5px' : '2.5px 6px');
       const fs = (px) => `${(px * tplFontScale).toFixed(1)}px`;
@@ -4244,8 +4258,8 @@ notify pgrst, 'reload schema';`;
             </div>` : ''}
           </div>
 
-          <!-- 明细表格外框（延伸至页尾上方） -->
-          <div class="bolla-items-box" style="flex:1 1 auto; min-height:0; display:flex; flex-direction:column; border:${boxBorderStyle}; border-radius:${boxRadius}; background:#ffffff; overflow:hidden;">
+          <!-- 明细表格外框（可自定义高度或自动延伸至页尾上方） -->
+          <div class="bolla-items-box" style="${tplItemsHeightMm > 0 ? `flex:0 0 ${tplItemsHeightMm}mm !important; height:${tplItemsHeightMm}mm !important; max-height:${tplItemsHeightMm}mm !important;` : 'flex:1 1 auto;'} min-height:0; display:flex; flex-direction:column; border:${boxBorderStyle}; border-radius:${boxRadius}; background:#ffffff; overflow:hidden;">
             <table style="width:100%; border-collapse:collapse;">
               <thead>
                 <tr style="background:${thBg}; border-bottom:1.5px solid ${borderColor}; font-size:${fs(10)}; text-transform:uppercase; color:${thColor};">
@@ -5606,6 +5620,10 @@ ${lineeXml}
       if (tplFontScaleEl) tplFontScaleEl.value = String(Number(s.bollaTplFontScale) || 100);
       const tplSigHeightEl = document.getElementById('set-bolla-tpl-sigheight');
       if (tplSigHeightEl) tplSigHeightEl.value = String(Number(s.bollaTplSigHeight) || 36);
+      const tplRowHeightEl = document.getElementById('set-bolla-tpl-rowheight');
+      if (tplRowHeightEl) tplRowHeightEl.value = String(s.bollaTplRowHeight !== undefined ? (parseInt(s.bollaTplRowHeight, 10) || 0) : 0);
+      const tplItemsHeightEl = document.getElementById('set-bolla-tpl-itemsheight');
+      if (tplItemsHeightEl) tplItemsHeightEl.value = String(Math.max(0, parseInt(s.bollaTplItemsHeight, 10) || 0));
       const tplBorderEl = document.getElementById('set-bolla-tpl-border');
       if (tplBorderEl) tplBorderEl.value = String(s.bollaTplBorder || '1');
       const tplSigLeftEl = document.getElementById('set-bolla-tpl-sigleft');
@@ -5680,6 +5698,8 @@ ${lineeXml}
         bollaTplMinRows: Math.min(24, Math.max(4, parseInt(document.getElementById('set-bolla-tpl-minrows')?.value, 10) || 12)),
         bollaTplFontScale: Math.min(125, Math.max(80, parseInt(document.getElementById('set-bolla-tpl-fontscale')?.value, 10) || 100)),
         bollaTplSigHeight: Math.min(80, Math.max(28, parseInt(document.getElementById('set-bolla-tpl-sigheight')?.value, 10) || 36)),
+        bollaTplRowHeight: Math.min(45, Math.max(0, parseInt(document.getElementById('set-bolla-tpl-rowheight')?.value, 10) || 0)),
+        bollaTplItemsHeight: Math.min(240, Math.max(0, parseInt(document.getElementById('set-bolla-tpl-itemsheight')?.value, 10) || 0)),
         bollaTplBorder: document.getElementById('set-bolla-tpl-border')?.value || '1',
         bollaTplSigLeft: (document.getElementById('set-bolla-tpl-sigleft')?.value ?? 'Firma Conducente / Vettore:').trim(),
         bollaTplSigRight: (document.getElementById('set-bolla-tpl-sigright')?.value ?? 'Firma Destinatario per ricevuta:').trim(),
@@ -5721,6 +5741,8 @@ ${lineeXml}
         bollaTplMinRows: 12,
         bollaTplFontScale: 100,
         bollaTplSigHeight: 36,
+        bollaTplRowHeight: 0,
+        bollaTplItemsHeight: 0,
         bollaTplBorder: '1',
         bollaTplSigLeft: 'Firma Conducente / Vettore:',
         bollaTplSigRight: 'Firma Destinatario per ricevuta:',
