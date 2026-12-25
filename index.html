@@ -430,7 +430,7 @@
               <p class="text-xs text-slate-500">支持查看详情、修改内容与打印 A4 送货单</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="search" id="search-bolla-input" oninput="renderBolleList()"
+              <input type="search" id="search-bolla-input" oninput="renderBolleList(); clearTimeout(window._bollaHistSearchTimer); window._bollaHistSearchTimer = setTimeout(() => cloudSearchHistoryBolle(this.value), 500);"
                 placeholder="搜编号 / 客户 / 款号 / 工序..."
                 class="text-xs border border-slate-300 rounded-xl px-3 py-1.5 bg-white w-44 sm:w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <select id="filter-bolla-client" onchange="renderBolleList()"
@@ -1266,6 +1266,11 @@
       UPDATED_AT: 'ditta_supabase_updated_at_v1'
     };
     const SUPABASE_TABLE = 'user_ddt_workspaces';
+    const TBL_SETTINGS = 'company_settings';
+    const TBL_CLIENTS = 'clients';
+    const TBL_PRICE_ITEMS = 'client_price_items';
+    const TBL_BOLLE = 'bolle';
+    const TBL_FATTURE = 'fatture';
     const SUBSCRIPTION_TABLE = 'user_subscriptions';
     const PRICE_IMAGES_BUCKET = 'price-images';
     const SUPABASE_SQL_SCRIPT = `-- 1. 业务工作区表
@@ -1487,9 +1492,6 @@ notify pgrst, 'reload schema';`;
           localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (!isApplyingRemoteData) {
-          schedulePushToCloud();
-        }
       } catch (e) {
         showToast('本地存储已满，请及时导出 JSON 备份', 'error');
       }
@@ -2075,30 +2077,326 @@ notify pgrst, 'reload schema';`;
       restoreManualPasteBoxState();
     }
 
-    async function syncFromCloud(isInitialLogin = false) {
-      if (!supabaseClient || !currentCloudUser) return;
-      updateCloudStatusUI('SYNCING', '同步中...');
-      setSettingsSyncError('');
+    // ---------------- 规范化表读写辅助函数 ----------------
+    function canWriteCloud() {
+      return Boolean(supabaseClient && currentCloudUser && !isApplyingRemoteData && !isSubscriptionExpiredReadOnly);
+    }
+
+    function mapBollaRowFromDb(r) {
+      return {
+        id: r.id,
+        number: r.number || '',
+        date: r.date || '',
+        clientId: r.client_id || '',
+        causale: r.causale || '',
+        aspetto: r.aspetto || '',
+        colli: r.colli || '',
+        trasporto: r.trasporto || '',
+        notes: r.notes || '',
+        billed: Boolean(r.billed),
+        fatturaId: r.fattura_id || null,
+        items: Array.isArray(r.items) ? r.items : []
+      };
+    }
+
+    function mapBollaRowToDb(b) {
+      return {
+        id: b.id,
+        user_id: currentCloudUser.id,
+        number: b.number || '',
+        date: b.date || new Date().toISOString().slice(0, 10),
+        client_id: b.clientId || '',
+        causale: b.causale || '',
+        aspetto: b.aspetto || '',
+        colli: b.colli || '',
+        trasporto: b.trasporto || '',
+        notes: b.notes || '',
+        billed: Boolean(b.billed),
+        fattura_id: b.fatturaId || null,
+        items: Array.isArray(b.items) ? b.items : [],
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function mapFatturaRowFromDb(r) {
+      return {
+        id: r.id,
+        number: r.number || '',
+        date: r.date || '',
+        clientId: r.client_id || '',
+        vatMode: r.vat_mode || '22',
+        vatRate: Number(r.vat_rate ?? 22),
+        imponibile: Number(r.imponibile ?? 0),
+        ivaAmount: Number(r.iva_amount ?? 0),
+        totale: Number(r.totale ?? 0),
+        bollaRefs: Array.isArray(r.bolla_refs) ? r.bolla_refs : [],
+        items: Array.isArray(r.items) ? r.items : []
+      };
+    }
+
+    function mapFatturaRowToDb(f) {
+      return {
+        id: f.id,
+        user_id: currentCloudUser.id,
+        number: f.number || '',
+        date: f.date || new Date().toISOString().slice(0, 10),
+        client_id: f.clientId || '',
+        vat_mode: f.vatMode || '22',
+        vat_rate: Number(f.vatRate ?? 22),
+        imponibile: Number(f.imponibile ?? 0),
+        iva_amount: Number(f.ivaAmount ?? 0),
+        totale: Number(f.totale ?? 0),
+        bolla_refs: Array.isArray(f.bollaRefs) ? f.bollaRefs : [],
+        items: Array.isArray(f.items) ? f.items : [],
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function mapClientRowFromDb(r) {
+      return {
+        id: r.id,
+        name: r.name || '',
+        piva: r.piva || '',
+        cf: r.cf || '',
+        sdi: r.sdi || '',
+        pec: r.pec || '',
+        address: r.address || '',
+        destinazione: r.destinazione || '',
+        payment: r.payment || ''
+      };
+    }
+
+    function mapClientRowToDb(c) {
+      return {
+        id: c.id,
+        user_id: currentCloudUser.id,
+        name: c.name || '',
+        piva: c.piva || '',
+        cf: c.cf || '',
+        sdi: c.sdi || '',
+        pec: c.pec || '',
+        address: c.address || '',
+        destinazione: c.destinazione || '',
+        payment: c.payment || '',
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    // 1. 本厂设置 upsert
+    async function cloudUpsertSettings() {
+      if (!canWriteCloud()) return;
+      try {
+        updateCloudStatusUI('SYNCING', '保存设置...');
+        const { error } = await supabaseClient
+          .from(TBL_SETTINGS)
+          .upsert({
+            user_id: currentCloudUser.id,
+            settings: state.settings || {},
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    // 2. 客户 upsert / delete
+    async function cloudUpsertClient(clientObj) {
+      if (!canWriteCloud() || !clientObj) return;
+      try {
+        updateCloudStatusUI('SYNCING', '同步客户...');
+        const { error } = await supabaseClient
+          .from(TBL_CLIENTS)
+          .upsert(mapClientRowToDb(clientObj), { onConflict: 'user_id,id' });
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    async function cloudDeleteClient(clientId) {
+      if (!canWriteCloud() || !clientId) return;
+      try {
+        updateCloudStatusUI('SYNCING', '删除客户...');
+        const { error } = await supabaseClient
+          .from(TBL_CLIENTS)
+          .delete()
+          .eq('user_id', currentCloudUser.id)
+          .eq('id', clientId);
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    // 3. 客户价格库按客户拉取 / upsert / delete
+    async function cloudFetchClientPrices(clientId) {
+      if (!supabaseClient || !currentCloudUser || !clientId) return;
       try {
         const { data, error } = await supabaseClient
-          .from(SUPABASE_TABLE)
-          .select('payload, updated_at')
+          .from(TBL_PRICE_ITEMS)
+          .select('client_id, model_code, process_name, unit_price, image_path')
           .eq('user_id', currentCloudUser.id)
-          .maybeSingle();
+          .eq('client_id', clientId);
         if (error) throw error;
-
-        if (data?.payload && typeof data.payload === 'object') {
-          const remoteTs = new Date(data.updated_at || 0).getTime() || 0;
-          const localTs = Number(localStorage.getItem(SB_STORAGE_KEYS.UPDATED_AT) || 0) || 0;
-          if (isInitialLogin || remoteTs >= localTs || state.bolle.length === 0) {
-            lastCloudSyncTime = remoteTs || Date.now();
-            localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
-            applyPayloadState(data.payload);
-          } else {
-            await pushToCloudNow();
+        (data || []).forEach(r => {
+          const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
+          if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
+            state.priceMemory[key] = Number(r.unit_price);
           }
+          if (r.image_path) {
+            state.priceImages[key] = { path: r.image_path };
+          }
+        });
+        saveState();
+      } catch (err) {
+        console.warn('按客户拉取价格库失败:', err);
+      }
+    }
+
+    async function cloudUpsertPriceItem(clientId, code, desc, price, imagePath = null) {
+      if (!canWriteCloud() || !clientId) return;
+      const modelCode = (code || '').trim().toLowerCase();
+      const processName = (desc || '').trim().toLowerCase();
+      if (!modelCode && !processName) return;
+      try {
+        const row = {
+          user_id: currentCloudUser.id,
+          client_id: clientId,
+          model_code: modelCode,
+          process_name: processName,
+          unit_price: (price !== null && price !== undefined && price !== '' && Number(price) > 0) ? Number(price) : null,
+          updated_at: new Date().toISOString()
+        };
+        if (imagePath !== null) {
+          row.image_path = imagePath || null;
+        }
+        const { error } = await supabaseClient
+          .from(TBL_PRICE_ITEMS)
+          .upsert(row, { onConflict: 'user_id,client_id,model_code,process_name' });
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        console.warn('同步价格条目失败:', err);
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    async function cloudDeletePriceItemByKey(key) {
+      if (!canWriteCloud() || !key) return;
+      const parts = String(key).split('||');
+      const clientId = parts[0] || '';
+      const modelCode = (parts[1] || '').trim().toLowerCase();
+      const processName = (parts[2] || '').trim().toLowerCase();
+      if (!clientId) return;
+      try {
+        const { error } = await supabaseClient
+          .from(TBL_PRICE_ITEMS)
+          .delete()
+          .eq('user_id', currentCloudUser.id)
+          .eq('client_id', clientId)
+          .eq('model_code', modelCode)
+          .eq('process_name', processName);
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        console.warn('删除价格条目失败:', err);
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    // 4. Bolla upsert / delete / 历史按需查询
+    async function cloudUpsertBolla(bollaObj) {
+      if (!canWriteCloud() || !bollaObj) return;
+      try {
+        updateCloudStatusUI('SYNCING', '同步 Bolla...');
+        const { error } = await supabaseClient
+          .from(TBL_BOLLE)
+          .upsert(mapBollaRowToDb(bollaObj), { onConflict: 'user_id,id' });
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    async function cloudDeleteBolla(bollaId) {
+      if (!canWriteCloud() || !bollaId) return;
+      try {
+        updateCloudStatusUI('SYNCING', '删除 Bolla...');
+        const { error } = await supabaseClient
+          .from(TBL_BOLLE)
+          .delete()
+          .eq('user_id', currentCloudUser.id)
+          .eq('id', bollaId);
+        if (error) throw error;
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    async function cloudSearchHistoryBolle(query) {
+      if (!supabaseClient || !currentCloudUser) return;
+      const q = String(query || '').trim();
+      if (!q) return;
+      try {
+        const yearMatch = q.match(/^(20\d{2})$/);
+        let req = supabaseClient
+          .from(TBL_BOLLE)
+          .select('*')
+          .eq('user_id', currentCloudUser.id);
+        if (yearMatch) {
+          const y = yearMatch[1];
+          req = req.gte('date', `${y}-01-01`).lte('date', `${y}-12-31`);
         } else {
-          await pushToCloudNow();
+          req = req.or(`number.ilike.%${q}%,notes.ilike.%${q}%`);
+        }
+        const { data, error } = await req.order('date', { ascending: false }).limit(100);
+        if (error) throw error;
+        let added = 0;
+        (data || []).forEach(r => {
+          if (!state.bolle.some(b => b.id === r.id)) {
+            state.bolle.push(mapBollaRowFromDb(r));
+            added++;
+          }
+        });
+        if (added > 0) {
+          state.bolle.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          saveState();
+          renderBolleList();
+          showToast(`已从云端补充加载 ${added} 条历史 Bolla`, 'info');
+        }
+      } catch (err) {
+        console.warn('查询历史 Bolla 失败:', err);
+      }
+    }
+
+    // 5. Fattura 生成（insert + 更新关联 bolle）/ 删除（delete + 解绑 bolle）
+    async function cloudInsertFatturaAndMarkBolle(fatturaObj, selectedBollaIds) {
+      if (!canWriteCloud() || !fatturaObj) return;
+      try {
+        updateCloudStatusUI('SYNCING', '保存 Fattura...');
+        const { error: fatErr } = await supabaseClient
+          .from(TBL_FATTURE)
+          .insert(mapFatturaRowToDb(fatturaObj));
+        if (fatErr) throw fatErr;
+
+        if (Array.isArray(selectedBollaIds) && selectedBollaIds.length > 0) {
+          const { error: bolErr } = await supabaseClient
+            .from(TBL_BOLLE)
+            .update({ billed: true, fattura_id: fatturaObj.id, updated_at: new Date().toISOString() })
+            .eq('user_id', currentCloudUser.id)
+            .in('id', selectedBollaIds);
+          if (bolErr) throw bolErr;
         }
         updateCloudStatusUI('SYNCED', '云端已同步');
       } catch (err) {
@@ -2107,36 +2405,188 @@ notify pgrst, 'reload schema';`;
       }
     }
 
+    async function cloudDeleteFatturaAndUnmarkBolle(fatturaId) {
+      if (!canWriteCloud() || !fatturaId) return;
+      try {
+        updateCloudStatusUI('SYNCING', '删除 Fattura...');
+        const { error: bolErr } = await supabaseClient
+          .from(TBL_BOLLE)
+          .update({ billed: false, fattura_id: null, updated_at: new Date().toISOString() })
+          .eq('user_id', currentCloudUser.id)
+          .eq('fattura_id', fatturaId);
+        if (bolErr) throw bolErr;
+
+        const { error: fatErr } = await supabaseClient
+          .from(TBL_FATTURE)
+          .delete()
+          .eq('user_id', currentCloudUser.id)
+          .eq('id', fatturaId);
+        if (fatErr) throw fatErr;
+
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
+    }
+
+    // 6. 兼容旧备份导入：将整份 state 批量同步到 5 张新表
     async function pushToCloudNow() {
-      if (!supabaseClient || !currentCloudUser || isApplyingRemoteData) return;
-      updateCloudStatusUI('SYNCING', '上传中...');
+      if (!canWriteCloud()) return;
+      updateCloudStatusUI('SYNCING', '批量上传中...');
       setSettingsSyncError('');
       try {
+        const uid = currentCloudUser.id;
         const nowIso = new Date().toISOString();
-        const { error } = await supabaseClient
-          .from(SUPABASE_TABLE)
-          .upsert({
-            user_id: currentCloudUser.id,
-            payload: state,
+
+        const { error: sErr } = await supabaseClient
+          .from(TBL_SETTINGS)
+          .upsert({ user_id: uid, settings: state.settings || {}, updated_at: nowIso }, { onConflict: 'user_id' });
+        if (sErr) throw sErr;
+
+        if (state.clients.length > 0) {
+          const { error: cErr } = await supabaseClient
+            .from(TBL_CLIENTS)
+            .upsert(state.clients.map(mapClientRowToDb), { onConflict: 'user_id,id' });
+          if (cErr) throw cErr;
+        }
+
+        const priceRows = [];
+        Object.entries(state.priceMemory || {}).forEach(([k, val]) => {
+          const parts = k.split('||');
+          if (!parts[0]) return;
+          priceRows.push({
+            user_id: uid,
+            client_id: parts[0],
+            model_code: (parts[1] || '').trim().toLowerCase(),
+            process_name: (parts[2] || '').trim().toLowerCase(),
+            unit_price: Number(val) > 0 ? Number(val) : null,
+            image_path: getPriceImagePath(k) || null,
             updated_at: nowIso
-          }, { onConflict: 'user_id' });
-        if (error) throw error;
+          });
+        });
+        if (priceRows.length > 0) {
+          const { error: pErr } = await supabaseClient
+            .from(TBL_PRICE_ITEMS)
+            .upsert(priceRows, { onConflict: 'user_id,client_id,model_code,process_name' });
+          if (pErr) throw pErr;
+        }
+
+        if (state.bolle.length > 0) {
+          const { error: bErr } = await supabaseClient
+            .from(TBL_BOLLE)
+            .upsert(state.bolle.map(mapBollaRowToDb), { onConflict: 'user_id,id' });
+          if (bErr) throw bErr;
+        }
+
+        if (state.fatture.length > 0) {
+          const { error: fErr } = await supabaseClient
+            .from(TBL_FATTURE)
+            .upsert(state.fatture.map(mapFatturaRowToDb), { onConflict: 'user_id,id' });
+          if (fErr) throw fErr;
+        }
+
         lastCloudSyncTime = Date.now();
         localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
         updateCloudStatusUI('SYNCED', '云端已同步');
       } catch (err) {
-        const msg = err?.message || String(err);
         updateCloudStatusUI('ERROR', '同步失败');
-        setSettingsSyncError(msg);
+        setSettingsSyncError(err?.message || String(err));
       }
     }
 
-    function schedulePushToCloud() {
-      if (!supabaseClient || !currentCloudUser || isApplyingRemoteData) return;
-      clearTimeout(cloudPushTimer);
-      cloudPushTimer = setTimeout(() => {
-        pushToCloudNow();
-      }, 400);
+    // 登录拉取（按需分表拉取：省流量）
+    async function syncFromCloud(isInitialLogin = false) {
+      if (!supabaseClient || !currentCloudUser) return;
+      updateCloudStatusUI('SYNCING', '按需同步中...');
+      setSettingsSyncError('');
+      try {
+        const uid = currentCloudUser.id;
+        const now = new Date();
+        const year = now.getFullYear();
+        const monthStart = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+        const yearStart = `${year}-01-01`;
+
+        const [settingsRes, clientsRes, bolleRes, fattureRes, pricesRes] = await Promise.all([
+          supabaseClient
+            .from(TBL_SETTINGS)
+            .select('settings, updated_at')
+            .eq('user_id', uid)
+            .maybeSingle(),
+          supabaseClient
+            .from(TBL_CLIENTS)
+            .select('*')
+            .eq('user_id', uid),
+          supabaseClient
+            .from(TBL_BOLLE)
+            .select('*')
+            .eq('user_id', uid)
+            .or(`date.gte.${monthStart},billed.eq.false`)
+            .order('date', { ascending: false }),
+          supabaseClient
+            .from(TBL_FATTURE)
+            .select('*')
+            .eq('user_id', uid)
+            .gte('date', yearStart)
+            .order('date', { ascending: false }),
+          supabaseClient
+            .from(TBL_PRICE_ITEMS)
+            .select('client_id, model_code, process_name, unit_price, image_path')
+            .eq('user_id', uid)
+        ]);
+
+        if (settingsRes.error) throw settingsRes.error;
+        if (clientsRes.error) throw clientsRes.error;
+        if (bolleRes.error) throw bolleRes.error;
+        if (fattureRes.error) throw fattureRes.error;
+        if (pricesRes.error) throw pricesRes.error;
+
+        const priceMemory = {};
+        const priceImages = {};
+        (pricesRes.data || []).forEach(r => {
+          const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
+          if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
+            priceMemory[key] = Number(r.unit_price);
+          }
+          if (r.image_path) {
+            priceImages[key] = { path: r.image_path };
+          }
+        });
+
+        isApplyingRemoteData = true;
+        state = {
+          settings: { ...DEFAULT_STATE.settings, ...(settingsRes.data?.settings || {}) },
+          clients: (clientsRes.data || []).map(mapClientRowFromDb),
+          bolle: (bolleRes.data || []).map(mapBollaRowFromDb),
+          fatture: (fattureRes.data || []).map(mapFatturaRowFromDb),
+          priceMemory,
+          priceImages
+        };
+        saveState();
+        isApplyingRemoteData = false;
+
+        lastCloudSyncTime = Date.now();
+        localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
+
+        populateSettingsForm();
+        refreshClientSelects();
+        if (!document.getElementById('bolla-edit-id')?.value) {
+          const bollaNumEl = document.getElementById('bolla-number');
+          if (bollaNumEl) bollaNumEl.value = getNextBollaNumber();
+        }
+        const fatNumEl = document.getElementById('fat-number');
+        if (fatNumEl) fatNumEl.value = getNextFatturaNumber();
+        renderBolleList();
+        renderFattureList();
+        renderClientsList();
+        restoreManualPasteBoxState();
+
+        updateCloudStatusUI('SYNCED', '云端已同步');
+      } catch (err) {
+        isApplyingRemoteData = false;
+        updateCloudStatusUI('ERROR', '同步失败');
+        setSettingsSyncError(err?.message || String(err));
+      }
     }
 
     async function manualSyncFromCloud() {
@@ -2151,34 +2601,68 @@ notify pgrst, 'reload schema';`;
         return;
       }
       await syncFromCloud(false);
-      showToast('会员有效，已与 Supabase 云端完成同步');
+      showToast('会员有效，已从 Supabase 按表完成同步');
     }
 
+    // 清理重复定义后仅保留一份 Realtime 监听：bolle / fatture / user_subscriptions
     function subscribeCloudRealtime(userId) {
       if (!supabaseClient) return;
       if (realtimeChannel) {
         supabaseClient.removeChannel(realtimeChannel);
       }
       realtimeChannel = supabaseClient
-        .channel(`ddt_workspace_${userId}`)
+        .channel(`ddt_tables_${userId}`)
         .on(
           'postgres_changes',
           {
             event: '*',
             schema: 'public',
-            table: SUPABASE_TABLE,
+            table: TBL_BOLLE,
             filter: `user_id=eq.${userId}`
           },
           (payload) => {
-            const newRow = payload.new;
-            if (!newRow || !newRow.payload) return;
-            const remoteTs = new Date(newRow.updated_at || 0).getTime() || 0;
-            if (remoteTs > lastCloudSyncTime) {
-              lastCloudSyncTime = remoteTs;
-              localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
-              applyPayloadState(newRow.payload);
-              updateCloudStatusUI('SYNCED', '云端已同步');
-              showToast('收到其他设备的云端更新', 'info');
+            if (payload.eventType === 'DELETE') {
+              const delId = payload.old?.id;
+              if (delId) {
+                state.bolle = state.bolle.filter(b => b.id !== delId);
+                saveState();
+                renderBolleList();
+              }
+            } else if (payload.new?.id) {
+              const incoming = mapBollaRowFromDb(payload.new);
+              const idx = state.bolle.findIndex(b => b.id === incoming.id);
+              if (idx >= 0) state.bolle[idx] = incoming;
+              else state.bolle.unshift(incoming);
+              state.bolle.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+              saveState();
+              renderBolleList();
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: TBL_FATTURE,
+            filter: `user_id=eq.${userId}`
+          },
+          (payload) => {
+            if (payload.eventType === 'DELETE') {
+              const delId = payload.old?.id;
+              if (delId) {
+                state.fatture = state.fatture.filter(f => f.id !== delId);
+                saveState();
+                renderFattureList();
+              }
+            } else if (payload.new?.id) {
+              const incoming = mapFatturaRowFromDb(payload.new);
+              const idx = state.fatture.findIndex(f => f.id === incoming.id);
+              if (idx >= 0) state.fatture[idx] = incoming;
+              else state.fatture.unshift(incoming);
+              state.fatture.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+              saveState();
+              renderFattureList();
             }
           }
         )
@@ -2203,6 +2687,7 @@ notify pgrst, 'reload schema';`;
         .subscribe();
     }
 
+    // 清理重复定义后仅保留一份启动会话恢复逻辑
     async function initSupabaseSessionOnBoot() {
       localStorage.removeItem('ditta_supabase_offline_skip_v1');
       const { url, key } = getSavedSupabaseConfig();
@@ -2221,62 +2706,6 @@ notify pgrst, 'reload schema';`;
         }
       }
       showAuthScreen();
-    }
-
-    function subscribeCloudRealtime(userId) {
-      if (!supabaseClient) return;
-      if (realtimeChannel) {
-        supabaseClient.removeChannel(realtimeChannel);
-      }
-      realtimeChannel = supabaseClient
-        .channel(`ddt_workspace_${userId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: SUPABASE_TABLE,
-            filter: `user_id=eq.${userId}`
-          },
-          (payload) => {
-            const newRow = payload.new;
-            if (!newRow || !newRow.payload) return;
-            const remoteTs = new Date(newRow.updated_at || 0).getTime() || 0;
-            if (remoteTs > lastCloudSyncTime) {
-              lastCloudSyncTime = remoteTs;
-              localStorage.setItem(SB_STORAGE_KEYS.UPDATED_AT, String(lastCloudSyncTime));
-              applyPayloadState(newRow.payload);
-              updateCloudStatusUI('SYNCED', '云端已同步');
-              showToast('收到其他设备的云端更新', 'info');
-            }
-          }
-        )
-        .subscribe();
-    }
-
-    async function initSupabaseSessionOnBoot() {
-      const { url, key } = getSavedSupabaseConfig();
-      const skipAuth = localStorage.getItem(SB_STORAGE_KEYS.OFFLINE_SKIP) === 'true';
-      if (url && key) {
-        const client = initSupabaseClient(url, key);
-        if (client) {
-          try {
-            const { data } = await client.auth.getSession();
-            if (data?.session?.user) {
-              await onCloudAuthenticated(data.session.user);
-              return;
-            }
-          } catch (err) {
-            console.warn('恢复 Supabase 会话失败:', err);
-          }
-        }
-      }
-      if (skipAuth) {
-        hideAuthScreen();
-        updateCloudStatusUI('OFFLINE', '本地模式');
-      } else {
-        showAuthScreen();
-      }
     }
 
     // ---------------- 手机 DDT 文件夹自动写入与记忆 ----------------
@@ -2602,6 +3031,7 @@ notify pgrst, 'reload schema';`;
       if (!clientId || isNaN(num) || num <= 0) return;
       if (!code.trim() && !desc.trim()) return;
       state.priceMemory[makePriceTripletKey(clientId, code, desc)] = num;
+      cloudUpsertPriceItem(clientId, code, desc, num);
     }
 
     function getRememberedTripletPrice(clientId, code, desc) {
@@ -3243,13 +3673,14 @@ notify pgrst, 'reload schema';`;
         }
         showToast(`Bolla N° ${number} 修改已保存`);
         saveState();
+        if (target) cloudUpsertBolla(target);
         autoExportJsonBackup(false);
         resetBollaForm();
         renderBolleList();
         return target ? target.id : null;
       } else {
         const newId = 'bol_' + Date.now();
-        state.bolle.unshift({
+        const newBollaObj = {
           id: newId,
           number,
           date,
@@ -3262,9 +3693,11 @@ notify pgrst, 'reload schema';`;
           billed: false,
           fatturaId: null,
           items
-        });
+        };
+        state.bolle.unshift(newBollaObj);
         showToast(`已保存 Bolla N° ${number}`);
         saveState();
+        cloudUpsertBolla(newBollaObj);
         autoExportJsonBackup(false);
         resetBollaForm();
         renderBolleList();
@@ -3375,6 +3808,7 @@ notify pgrst, 'reload schema';`;
         }
         state.bolle = state.bolle.filter(x => x.id !== bollaId);
         saveState();
+        cloudDeleteBolla(bollaId);
         autoExportJsonBackup(false);
 
         // 若当前未在编辑其他单据，立即刷新开单表单里的默认编号为刚释放的号码
@@ -3946,7 +4380,7 @@ notify pgrst, 'reload schema';`;
         return null;
       }).filter(Boolean);
 
-      state.fatture.unshift({
+      const newFatObj = {
         id: fatturaId,
         number,
         date,
@@ -3958,9 +4392,11 @@ notify pgrst, 'reload schema';`;
         imponibile,
         ivaAmount,
         totale
-      });
+      };
+      state.fatture.unshift(newFatObj);
 
       saveState();
+      cloudInsertFatturaAndMarkBolle(newFatObj, selectedBollaIds);
       autoExportJsonBackup(false);
       initFatturaTab();
       renderFattureList();
@@ -4032,6 +4468,7 @@ notify pgrst, 'reload schema';`;
 
           state.fatture = state.fatture.filter(x => x.id !== fatturaId);
           saveState();
+          cloudDeleteFatturaAndUnmarkBolle(fatturaId);
           initFatturaTab();
           renderFattureList();
           renderBolleList();
@@ -4594,7 +5031,9 @@ ${lineeXml}
       if (!file) return;
       try {
         showToast('正在压缩并上传图片...', 'info');
-        await uploadPriceImageToSupabase(clientId, key, file);
+        const uploadedPath = await uploadPriceImageToSupabase(clientId, key, file);
+        const parts = String(key).split('||');
+        await cloudUpsertPriceItem(clientId, parts[1] || '', parts[2] || '', state.priceMemory[key] ?? null, uploadedPath);
         saveState();
         renderClientPricesList();
         showToast('款号图片已上传至 Supabase Storage');
@@ -4709,6 +5148,11 @@ ${lineeXml}
       clearNewPriceImageDraft();
       renderClientPricesList();
       document.getElementById('client-prices-modal').classList.remove('hidden');
+      cloudFetchClientPrices(clientId).then(() => {
+        if (document.getElementById('cp-client-id')?.value === clientId) {
+          renderClientPricesList();
+        }
+      });
     }
 
     function closeClientPricesModal() {
@@ -4861,6 +5305,7 @@ ${lineeXml}
     async function deleteClientPriceEntry(key) {
       delete state.priceMemory[key];
       await deletePriceImageFromSupabase(key);
+      await cloudDeletePriceItemByKey(key);
       saveState();
       renderClientPricesList();
       renderClientsList();
@@ -4908,16 +5353,22 @@ ${lineeXml}
         payment: document.getElementById('client-payment').value.trim()
       };
 
+      let savedCliObj = null;
       if (id) {
         const c = getClient(id);
-        if (c) Object.assign(c, payload);
+        if (c) {
+          Object.assign(c, payload);
+          savedCliObj = c;
+        }
         showToast('客户档案已更新');
       } else {
-        state.clients.push({ id: 'cli_' + Date.now(), ...payload });
+        savedCliObj = { id: 'cli_' + Date.now(), ...payload };
+        state.clients.push(savedCliObj);
         showToast('新客户已添加');
       }
 
       saveState();
+      if (savedCliObj) cloudUpsertClient(savedCliObj);
       refreshClientSelects();
       renderClientsList();
       closeClientModal();
@@ -4932,6 +5383,7 @@ ${lineeXml}
       openConfirmModal('删除客户', '确定要删除该客户档案吗？', () => {
         state.clients = state.clients.filter(c => c.id !== clientId);
         saveState();
+        cloudDeleteClient(clientId);
         refreshClientSelects();
         renderClientsList();
         showToast('客户已删除');
@@ -5075,6 +5527,7 @@ ${lineeXml}
         bollaTplCompanyInfoColor: document.getElementById('set-bolla-tpl-company-info-color')?.value || '#000000'
       };
       saveState();
+      cloudUpsertSettings();
       populateSettingsForm();
       if (!document.getElementById('bolla-edit-id')?.value) {
         document.getElementById('bolla-number').value = getNextBollaNumber();
