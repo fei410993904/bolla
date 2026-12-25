@@ -824,6 +824,12 @@
                         <select id="set-bolla-tpl-company-style" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-bold">
                           <option value="normal">正体 (Normal)</option>
                           <option value="italic">斜体 (Italic)</option>
+                          <option value="underline">下划线 (Underline)</option>
+                          <option value="overline">上划线 (Overline)</option>
+                          <option value="spaced">宽字距 (Letter Spaced)</option>
+                          <option value="shadow">立体阴影 (Text Shadow)</option>
+                          <option value="outline">空心描边 (Text Outline)</option>
+                          <option value="badge">反白徽章 (Dark Badge)</option>
                         </select>
                       </div>
                       <div>
@@ -1413,7 +1419,8 @@ notify pgrst, 'reload schema';`;
         bollaTplCompanyInfoSize: 10.5,
         bollaTplCompanyInfoColor: '#000000',
         manualPasteBoxOpen: true,
-        lastSavedOperation: ''
+        lastSavedOperation: '',
+        lastBollaClientId: ''
       },
       clients: [
         {
@@ -3238,8 +3245,13 @@ notify pgrst, 'reload schema';`;
       const opts = state.clients.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
       const bollaClient = document.getElementById('bolla-client');
       const prevBollaCli = bollaClient.value;
+      const lastBollaCli = state.settings?.lastBollaClientId || '';
       bollaClient.innerHTML = opts || '<option value="">请先在客户档案添加客户</option>';
-      if (prevBollaCli && state.clients.some(c => c.id === prevBollaCli)) bollaClient.value = prevBollaCli;
+      if (prevBollaCli && state.clients.some(c => c.id === prevBollaCli)) {
+        bollaClient.value = prevBollaCli;
+      } else if (lastBollaCli && state.clients.some(c => c.id === lastBollaCli)) {
+        bollaClient.value = lastBollaCli;
+      }
 
       const filterBollaCli = document.getElementById('filter-bolla-client');
       const prevFilter = filterBollaCli.value;
@@ -3290,6 +3302,11 @@ notify pgrst, 'reload schema';`;
       document.getElementById('bolla-colli').value = '';
       document.getElementById('bolla-trasporto').value = state.settings.defaultTrasporto || 'Mittente';
       document.getElementById('bolla-notes').value = '';
+      const bollaClientEl = document.getElementById('bolla-client');
+      const lastBollaCli = state.settings?.lastBollaClientId || '';
+      if (bollaClientEl && lastBollaCli && state.clients.some(c => c.id === lastBollaCli)) {
+        bollaClientEl.value = lastBollaCli;
+      }
 
       const container = document.getElementById('bolla-items-container');
       container.innerHTML = '';
@@ -3324,6 +3341,12 @@ notify pgrst, 'reload schema';`;
     }
 
     function onBollaClientChanged() {
+      const clientId = document.getElementById('bolla-client')?.value || '';
+      if (clientId && state.settings && state.settings.lastBollaClientId !== clientId) {
+        state.settings.lastBollaClientId = clientId;
+        saveState();
+        cloudUpsertSettings();
+      }
       document.querySelectorAll('#bolla-items-container .bolla-item-row').forEach(row => {
         const codeEl = row.querySelector('.item-code');
         if (codeEl) triggerTripletPriceLookup(codeEl);
@@ -3807,6 +3830,7 @@ notify pgrst, 'reload schema';`;
         if (target) {
           Object.assign(target, { number, date, clientId, causale, aspetto, colli, trasporto, notes, items });
         }
+        state.settings.lastBollaClientId = clientId;
         showToast(`Bolla N° ${number} 修改已保存`);
         saveState();
         if (target) cloudUpsertBolla(target);
@@ -3831,6 +3855,7 @@ notify pgrst, 'reload schema';`;
           items
         };
         state.bolle.unshift(newBollaObj);
+        state.settings.lastBollaClientId = clientId;
         showToast(`已保存 Bolla N° ${number}`);
         saveState();
         cloudUpsertBolla(newBollaObj);
@@ -4083,6 +4108,18 @@ notify pgrst, 'reload schema';`;
       const companyStyle = s.bollaTplCompanyStyle || 'normal';
       const companyTransform = s.bollaTplCompanyTransform || 'none';
       const companyColor = s.bollaTplCompanyColor || fontColor;
+
+      const companyExtraStyleMap = {
+        normal: 'font-style:normal;',
+        italic: 'font-style:italic;',
+        underline: 'font-style:normal; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1.5px;',
+        overline: 'font-style:normal; text-decoration:overline; text-decoration-thickness:1.5px;',
+        spaced: 'font-style:normal; letter-spacing:0.14em;',
+        shadow: 'font-style:normal; text-shadow:1px 1px 0px rgba(0,0,0,0.22);',
+        outline: `font-style:normal; color:transparent; -webkit-text-stroke:1px ${companyColor};`,
+        badge: `font-style:normal; display:inline-block; background:${companyColor}; color:#ffffff; padding:2px 8px; border-radius:4px;`
+      };
+      const companyExtraCss = companyExtraStyleMap[companyStyle] || companyExtraStyleMap.normal;
       const companyInfoSize = Math.min(16, Math.max(7, parseFloat(s.bollaTplCompanyInfoSize) || 10.5));
       const companyInfoColor = s.bollaTplCompanyInfoColor || fontColor;
 
@@ -4176,7 +4213,7 @@ notify pgrst, 'reload schema';`;
           <!-- 抬头与收货方 -->
           <div style="display:flex; justify-content:space-between; gap:10px; border-bottom:1.5px solid ${borderColor}; padding-bottom:${isCompact ? '5px' : '7px'};">
             <div style="width:52%;">
-              <div style="font-size:${fs(companySize)}; font-weight:${companyWeight}; font-style:${companyStyle}; text-transform:${companyTransform}; color:${companyColor}; line-height:1.25;">${esc(s.name)}</div>
+              <div style="font-size:${fs(companySize)}; font-weight:${companyWeight}; text-transform:${companyTransform}; color:${companyColor}; line-height:1.25; ${companyExtraCss}">${esc(s.name)}</div>
               <div style="font-size:${fs(companyInfoSize)}; color:${companyInfoColor}; margin-top:3px; line-height:1.35;">
                 ${esc(s.street)} - ${esc(s.cap)} ${esc(s.city)} (${esc(s.prov)})<br/>
                 P.IVA: <strong>${esc(s.piva)}</strong>${showCf ? ` · C.F.: ${esc(s.cf)}` : ''}<br/>
