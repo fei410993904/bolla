@@ -5524,36 +5524,37 @@ ${lineeXml}
       const rowsHtml = list.map(it => {
         const safeKey = esc(it.key);
         const safePath = esc(it.imagePath || '');
-        const titleText = esc(`${it.code || '-'} · ${it.desc || '-'}`);
+        const codeText = it.code || '-';
+        const titleText = esc(`${codeText} · ${it.desc || '-'}`);
         const thumbHtml = it.imagePath
           ? `<img data-storage-path="${safePath}" alt="${titleText}" onclick="openPriceImagePreview('${safePath}', '${titleText}')" class="w-11 h-11 object-cover rounded-lg border border-slate-200 bg-slate-100 cursor-pointer shrink-0" />`
           : `<div class="w-11 h-11 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-[10px] text-slate-400 flex items-center justify-center shrink-0">无图</div>`;
         return `
           <tr class="border-b border-slate-100 last:border-b-0 text-xs">
-            <td class="py-2 px-3">
-              <div class="flex items-center gap-2">
+            <td class="py-2 px-2.5 align-middle w-40">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${thumbHtml}
-                <label class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+                <label class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0">
                   相册
                   <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onchange="onRowPriceImageSelected('${safeKey}', '${clientId}', event)" class="hidden" />
                 </label>
-                <label class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+                <label class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0">
                   拍照
                   <input type="file" accept="image/*" capture="environment" onchange="onRowPriceImageSelected('${safeKey}', '${clientId}', event)" class="hidden" />
                 </label>
               </div>
             </td>
-            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
-              ${esc(it.code || '-')}
-              ${!it.hasPrice ? '<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Bolla未定价</span>' : ''}
+            <td class="py-2 px-2.5 align-middle font-bold text-slate-900 break-all leading-snug" title="${esc(codeText)}">
+              <span>${esc(codeText)}</span>
+              ${!it.hasPrice ? '<span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap align-middle">Bolla未定价</span>' : ''}
             </td>
-            <td class="py-2 px-3 text-slate-700">${esc(it.desc || '-')}</td>
-            <td class="py-2 px-3 text-right whitespace-nowrap">
+            <td class="py-2 px-2.5 align-middle text-slate-700 break-words leading-snug">${esc(it.desc || '-')}</td>
+            <td class="py-2 px-2.5 align-middle text-right whitespace-nowrap">
               <input type="number" step="0.01" min="0.01" value="${it.hasPrice ? it.price.toFixed(2) : ''}" placeholder="填单价"
                 onchange="updateClientPriceEntry('${safeKey}', this.value)"
                 class="w-20 text-right border ${it.hasPrice ? 'border-slate-300 text-emerald-700 bg-emerald-50/40' : 'border-amber-300 text-amber-900 bg-amber-50/70'} rounded-lg px-2 py-1 text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </td>
-            <td class="py-2 px-3 text-right whitespace-nowrap">
+            <td class="py-2 px-2.5 align-middle text-right whitespace-nowrap">
               <button type="button" onclick="deleteClientPriceEntry('${safeKey}')"
                 class="px-2 py-1 rounded-md text-red-600 hover:bg-red-50 font-bold">
                 删除
@@ -5564,14 +5565,14 @@ ${lineeXml}
       }).join('');
 
       container.innerHTML = `
-        <table class="w-full text-left border-collapse">
+        <table class="w-full min-w-[620px] table-fixed text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600">
-              <th class="py-2 px-3 w-28">参考图</th>
-              <th class="py-2 px-3">型号 (Modello)</th>
-              <th class="py-2 px-3">工序 (Lavorazione)</th>
-              <th class="py-2 px-3 text-right w-28">单价 (€)</th>
-              <th class="py-2 px-3 text-right w-20">操作</th>
+              <th class="py-2 px-2.5 w-40">参考图</th>
+              <th class="py-2 px-2.5 w-44">型号 (Modello)</th>
+              <th class="py-2 px-2.5">工序 (Lavorazione)</th>
+              <th class="py-2 px-2.5 text-right w-24">单价 (€)</th>
+              <th class="py-2 px-2.5 text-right w-16">操作</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
