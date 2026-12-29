@@ -2692,15 +2692,27 @@ notify pgrst, 'reload schema';`;
             if (cloudTimes[TBL_FATTURE]) setLocalTableSyncTime(TBL_FATTURE, cloudTimes[TBL_FATTURE]);
           }
           if (resMap[TBL_PRICE_ITEMS]) {
+            const prevMemory = { ...(state.priceMemory || {}) };
+            const prevImages = { ...(state.priceImages || {}) };
             const priceMemory = {};
             const priceImages = {};
             (resMap[TBL_PRICE_ITEMS].data || []).forEach(r => {
               const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
-              if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
-                priceMemory[key] = Number(r.unit_price);
+              const cloudPrice = (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0)
+                ? Number(r.unit_price)
+                : null;
+              const localPrice = prevMemory[key];
+
+              if (cloudPrice !== null) {
+                priceMemory[key] = cloudPrice;
+              } else if (Number(localPrice) > 0) {
+                priceMemory[key] = Number(localPrice);
               }
+
               if (r.image_path) {
                 priceImages[key] = { path: r.image_path };
+              } else if (prevImages[key]?.path) {
+                priceImages[key] = prevImages[key];
               }
             });
             state.priceMemory = priceMemory;
@@ -2818,6 +2830,46 @@ notify pgrst, 'reload schema';`;
               state.fatture.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
               saveState();
               renderFattureList();
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: TBL_PRICE_ITEMS,
+            filter: `user_id=eq.${userId}`
+          },
+          (payload) => {
+            if (payload.eventType === 'DELETE') {
+              const oldRow = payload.old || {};
+              if (oldRow.client_id) {
+                const key = makePriceTripletKey(oldRow.client_id, oldRow.model_code, oldRow.process_name);
+                if (state.priceMemory && key in state.priceMemory) delete state.priceMemory[key];
+                if (state.priceImages && key in state.priceImages) delete state.priceImages[key];
+                saveState();
+                const activeCli = document.getElementById('cp-client-id')?.value;
+                if (activeCli && activeCli === oldRow.client_id && !document.getElementById('client-prices-modal')?.classList.contains('hidden')) {
+                  renderClientPricesList();
+                }
+                renderClientsList();
+              }
+            } else if (payload.new?.client_id) {
+              const r = payload.new;
+              const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
+              if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
+                state.priceMemory[key] = Number(r.unit_price);
+              }
+              if (r.image_path) {
+                state.priceImages[key] = { path: r.image_path };
+              }
+              saveState();
+              const activeCli = document.getElementById('cp-client-id')?.value;
+              if (activeCli && activeCli === r.client_id && !document.getElementById('client-prices-modal')?.classList.contains('hidden')) {
+                renderClientPricesList();
+              }
+              renderClientsList();
             }
           }
         )
@@ -5483,6 +5535,8 @@ ${lineeXml}
         return;
       }
       state.priceMemory[key] = price;
+      const parts = String(key).split('||');
+      cloudUpsertPriceItem(parts[0] || '', parts[1] || '', parts[2] || '', price, getPriceImagePath(key) || null);
       saveState();
       renderClientPricesList();
       renderClientsList();
