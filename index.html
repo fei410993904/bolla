@@ -2255,28 +2255,92 @@ notify pgrst, 'reload schema';`;
       }
     }
 
-    // 3. 客户价格库按客户拉取 / upsert / delete
-    async function cloudFetchClientPrices(clientId) {
-      if (!supabaseClient || !currentCloudUser || !clientId) return;
+    // 3. 客户价格库按客户拉取（先对比云端 updated_at，只有云端 > 本地才下载）/ upsert / delete
+    const _clientPriceCheckAt = new Map();
+    const CLIENT_PRICE_CHECK_COOLDOWN_MS = 10 * 60 * 1000; // 下拉菜单后台校验冷却时间：10分钟
+
+    function getClientPriceSyncIso(clientId) {
+      const meta = getLocalTableSyncMeta();
+      return meta[`price_items:${clientId}`] || null;
+    }
+
+    function setClientPriceSyncIso(clientId, iso) {
+      if (!clientId || !iso) return;
+      const meta = getLocalTableSyncMeta();
+      meta[`price_items:${clientId}`] = String(iso);
       try {
+        localStorage.setItem(SB_STORAGE_KEYS.TABLE_SYNC_META, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    async function cloudFetchClientPricesIfNewer(clientId, force = false) {
+      if (!supabaseClient || !currentCloudUser || !clientId) return false;
+      try {
+        const { data: latestRow, error: tsErr } = await supabaseClient
+          .from(TBL_PRICE_ITEMS)
+          .select('updated_at')
+          .eq('user_id', currentCloudUser.id)
+          .eq('client_id', clientId)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (tsErr) throw tsErr;
+
+        const cloudIso = latestRow?.updated_at || null;
+        const localIso = getClientPriceSyncIso(clientId);
+        const cloudMs = parseIsoMs(cloudIso);
+        const localMs = parseIsoMs(localIso);
+
+        _clientPriceCheckAt.set(clientId, Date.now());
+
+        if (!force && !cloudIso) return false;
+        if (!force && cloudIso && localIso && cloudMs <= localMs) {
+          return false; // 云端未更新，跳过下载，节省流量
+        }
+
         const { data, error } = await supabaseClient
           .from(TBL_PRICE_ITEMS)
-          .select('client_id, model_code, process_name, unit_price, image_path')
+          .select('client_id, model_code, process_name, unit_price, image_path, updated_at')
           .eq('user_id', currentCloudUser.id)
           .eq('client_id', clientId);
         if (error) throw error;
+
+        let maxRowIso = cloudIso;
         (data || []).forEach(r => {
           const key = makePriceTripletKey(r.client_id, r.model_code, r.process_name);
           if (r.unit_price !== null && r.unit_price !== undefined && Number(r.unit_price) > 0) {
             state.priceMemory[key] = Number(r.unit_price);
           }
+          const prevImg = state.priceImages?.[key];
+          const prevPath = typeof prevImg === 'string' ? prevImg : (prevImg?.path || '');
+          const rowMs = parseIsoMs(r.updated_at);
+          const prevMs = parseIsoMs(prevImg?.updatedAt);
+
           if (r.image_path) {
-            state.priceImages[key] = { path: r.image_path };
+            const pathChanged = prevPath !== r.image_path;
+            const timeNewer = rowMs > prevMs;
+            state.priceImages[key] = {
+              path: r.image_path,
+              updatedAt: r.updated_at || prevImg?.updatedAt || '',
+              signedUrl: (pathChanged || timeNewer) ? '' : (prevImg?.signedUrl || ''),
+              signedExpiresAt: (pathChanged || timeNewer) ? 0 : (prevImg?.signedExpiresAt || 0)
+            };
+            if (pathChanged || timeNewer) {
+              signedPriceImageUrlCache.delete(prevPath);
+              signedPriceImageUrlCache.delete(r.image_path);
+            }
+          }
+          if (r.updated_at && parseIsoMs(r.updated_at) > parseIsoMs(maxRowIso)) {
+            maxRowIso = r.updated_at;
           }
         });
+
+        if (maxRowIso) setClientPriceSyncIso(clientId, maxRowIso);
         saveState();
+        return true;
       } catch (err) {
-        console.warn('按客户拉取价格库失败:', err);
+        console.warn('按客户对比并拉取价格库失败:', err);
+        return false;
       }
     }
 
@@ -2297,10 +2361,14 @@ notify pgrst, 'reload schema';`;
         if (imagePath !== null) {
           row.image_path = imagePath || null;
         }
-        const { error } = await supabaseClient
+        const { data: upData, error } = await supabaseClient
           .from(TBL_PRICE_ITEMS)
-          .upsert(row, { onConflict: 'user_id,client_id,model_code,process_name' });
+          .upsert(row, { onConflict: 'user_id,client_id,model_code,process_name' })
+          .select('updated_at')
+          .maybeSingle();
         if (error) throw error;
+        const savedIso = upData?.updated_at || row.updated_at;
+        setClientPriceSyncIso(clientId, savedIso);
         updateCloudStatusUI('SYNCED', '云端已同步');
       } catch (err) {
         console.warn('同步价格条目失败:', err);
@@ -3803,13 +3871,30 @@ notify pgrst, 'reload schema';`;
       hydratePriceImagesInDom(box);
     }
 
+    function maybeCheckClientPricesForDropdown(clientId, inputEl) {
+      if (!clientId || !supabaseClient || !currentCloudUser) return;
+      const lastCheck = _clientPriceCheckAt.get(clientId) || 0;
+      if (Date.now() - lastCheck < CLIENT_PRICE_CHECK_COOLDOWN_MS) return;
+      _clientPriceCheckAt.set(clientId, Date.now());
+      cloudFetchClientPricesIfNewer(clientId).then((updated) => {
+        if (updated && inputEl && document.activeElement === inputEl) {
+          renderModelCodeDropdown(inputEl);
+          triggerTripletPriceLookup(inputEl);
+        }
+      });
+    }
+
     function onModelCodeInput(inputEl) {
       renderModelCodeDropdown(inputEl);
       triggerTripletPriceLookup(inputEl);
+      const clientId = document.getElementById('bolla-client')?.value || '';
+      maybeCheckClientPricesForDropdown(clientId, inputEl);
     }
 
     function showModelCodeSuggestions(inputEl) {
       renderModelCodeDropdown(inputEl);
+      const clientId = document.getElementById('bolla-client')?.value || '';
+      maybeCheckClientPricesForDropdown(clientId, inputEl);
     }
 
     function hideModelCodeSuggestionsDelayed(inputEl) {
@@ -5180,11 +5265,27 @@ ${lineeXml}
       }
     }
 
+    function findPriceImageEntryByPath(path) {
+      if (!path || !state.priceImages || typeof state.priceImages !== 'object') return null;
+      for (const [k, v] of Object.entries(state.priceImages)) {
+        if (v && typeof v === 'object' && v.path === path) return v;
+      }
+      return null;
+    }
+
     async function resolvePriceImageUrl(path) {
       if (!path) return '';
       const cached = signedPriceImageUrlCache.get(path);
       if (cached && cached.expiresAt > Date.now() + 60000) {
         return cached.url;
+      }
+      const entry = findPriceImageEntryByPath(path);
+      if (entry && entry.signedUrl && entry.signedExpiresAt > Date.now() + 60000) {
+        signedPriceImageUrlCache.set(path, {
+          url: entry.signedUrl,
+          expiresAt: entry.signedExpiresAt
+        });
+        return entry.signedUrl;
       }
       if (!supabaseClient) return '';
       const { data, error } = await supabaseClient.storage
@@ -5194,10 +5295,13 @@ ${lineeXml}
         const pub = supabaseClient.storage.from(PRICE_IMAGES_BUCKET).getPublicUrl(path);
         return pub?.data?.publicUrl || '';
       }
-      signedPriceImageUrlCache.set(path, {
-        url: data.signedUrl,
-        expiresAt: Date.now() + 3600 * 1000
-      });
+      const expiresAt = Date.now() + 3600 * 1000;
+      signedPriceImageUrlCache.set(path, { url: data.signedUrl, expiresAt });
+      if (entry) {
+        entry.signedUrl = data.signedUrl;
+        entry.signedExpiresAt = expiresAt;
+        saveState();
+      }
       return data.signedUrl;
     }
 
@@ -5387,8 +5491,8 @@ ${lineeXml}
       clearNewPriceImageDraft();
       renderClientPricesList();
       document.getElementById('client-prices-modal').classList.remove('hidden');
-      cloudFetchClientPrices(clientId).then(() => {
-        if (document.getElementById('cp-client-id')?.value === clientId) {
+      cloudFetchClientPricesIfNewer(clientId).then((updated) => {
+        if (updated && document.getElementById('cp-client-id')?.value === clientId) {
           renderClientPricesList();
         }
       });
