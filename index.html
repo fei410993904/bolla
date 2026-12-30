@@ -361,8 +361,8 @@
                 </div>
               </div>
 
-              <!-- 手机浏览器限制自动读取剪贴板时的手动粘贴兜底框（默认直接展开） -->
-              <div id="clipboard-manual-box" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
+              <!-- 手机浏览器限制自动读取剪贴板时的手动粘贴兜底框（默认收起） -->
+              <div id="clipboard-manual-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
                 <textarea id="clipboard-manual-input" rows="4" maxlength="1000000" placeholder="请在此长按粘贴全部待识别内容（不限条数），例如: 25960/lisinda/29P/2.6 配合记账小程序能自动复制记账内容然后到这里粘贴，一键自动填入下面开DDT内容"
                   class="w-full min-h-[96px] max-h-[360px] overflow-y-auto text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 <div class="flex justify-end gap-2">
@@ -1430,7 +1430,7 @@ notify pgrst, 'reload schema';`;
         bollaTplCompanyColor: '#000000',
         bollaTplCompanyInfoSize: 10.5,
         bollaTplCompanyInfoColor: '#000000',
-        manualPasteBoxOpen: true,
+        manualPasteBoxOpen: false,
         lastSavedOperation: '',
         lastBollaClientId: ''
       },
@@ -3584,7 +3584,7 @@ function formatDateIT(iso) {
 
     function restoreManualPasteBoxState() {
       const saved = state?.settings?.manualPasteBoxOpen;
-      const shouldOpen = typeof saved === 'boolean' ? saved : true;
+      const shouldOpen = typeof saved === 'boolean' ? saved : false;
       applyManualPasteBoxState(shouldOpen, false);
     }
 
