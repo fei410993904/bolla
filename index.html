@@ -3164,7 +3164,11 @@ notify pgrst, 'reload schema';`;
       return esc(str);
     }
 
-    function formatDateIT(iso) {
+    function formatShortBollaNumber(num) {
+  return String(num || '').split('/')[0].trim();
+}
+
+function formatDateIT(iso) {
       if (!iso) return '';
       const p = iso.split('-');
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
@@ -4518,7 +4522,7 @@ notify pgrst, 'reload schema';`;
             <div class="flex items-center gap-2">
               <input type="checkbox" class="fat-bolla-cb rounded text-indigo-600" value="${b.id}" ${isSameYearMonth ? 'checked' : ''} onchange="rebuildFatturaMergeTable()" />
               <div>
-                <div class="text-xs font-extrabold text-slate-800">DDT N° ${esc(b.number)}</div>
+                <div class="text-xs font-extrabold text-slate-800">${esc(b.number)}</div>
                 <div class="text-[11px] text-slate-500">${formatDateIT(b.date)}</div>
               </div>
             </div>
@@ -4591,11 +4595,11 @@ notify pgrst, 'reload schema';`;
 
       tbody.innerHTML = lines.map(l => {
         const sub = l.price !== '' ? l.qty * Number(l.price) : 0;
-        const ddtNumsText = l.bollaRefs.map(r => r.number).join(', ');
+        const ddtNumsText = l.bollaRefs.map(r => formatShortBollaNumber(r.number)).join(', ');
         const ddtNumsJson = esc(JSON.stringify(l.bollaRefs));
         return `
           <tr class="fat-merge-row" data-bolla-refs="${ddtNumsJson}" data-bolla-num="${esc(ddtNumsText)}" data-bolla-date="${l.bollaRefs[0]?.date || ''}">
-            <td class="py-2 px-2.5 text-slate-500 text-[11px] leading-snug">DDT ${esc(ddtNumsText)}</td>
+            <td class="py-2 px-2.5 text-slate-500 text-[11px] leading-snug">${esc(ddtNumsText)}</td>
             <td class="py-2 px-2.5 min-w-[160px]"><input type="text" value="${esc(l.code)}" class="fm-code w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs font-bold" /></td>
             <td class="py-2 px-2.5 min-w-[190px]"><input type="text" value="${esc(l.desc)}" class="fm-desc w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs" /></td>
             <td class="py-2 px-2.5 text-right"><input type="number" step="0.01" value="${l.qty}" oninput="recalcFatturaTotals()" class="fm-qty w-16 text-right border border-slate-200 rounded px-2 py-1.5 text-xs font-bold" /></td>
@@ -4738,7 +4742,7 @@ notify pgrst, 'reload schema';`;
 
       container.innerHTML = state.fatture.map(f => {
         const client = getClient(f.clientId);
-        const ddtList = (f.bollaRefs || []).map(r => `DDT ${esc(r.number)}`).join(', ');
+        const ddtList = (f.bollaRefs || []).map(r => esc(formatShortBollaNumber(r.number))).join(', ');
         return `
           <div class="border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
@@ -4811,7 +4815,7 @@ notify pgrst, 'reload schema';`;
 
       const rowsHtml = (f.items || []).map(it => `
         <tr class="border-b border-slate-100 text-xs">
-          <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">DDT ${esc(it.bollaNumber || '-')}</td>
+          <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">${esc(it.bollaNumber ? formatShortBollaNumber(it.bollaNumber) : '-')}</td>
           <td class="py-2 px-2.5 font-bold text-slate-800 min-w-[140px]">${esc(it.code || '-')}</td>
           <td class="py-2 px-2.5 text-slate-700 min-w-[170px]">${esc(it.desc || '-')}</td>
           <td class="py-2 px-2.5 text-right font-bold whitespace-nowrap">${Number(it.qty || 0).toLocaleString('it-IT')}</td>
@@ -5035,8 +5039,8 @@ ${lineeXml}
 
       const dataRows = items.map(it => {
         const rifDdtLabel = Array.isArray(it.bollaRefs) && it.bollaRefs.length > 0
-          ? it.bollaRefs.map(r => `DDT ${esc(r.number)}`).join(', ')
-          : (it.bollaNumber ? `DDT ${esc(it.bollaNumber)}${it.bollaDate ? ' (' + formatDateIT(it.bollaDate).slice(0, 5) + ')' : ''}` : '-');
+          ? it.bollaRefs.map(r => esc(formatShortBollaNumber(r.number))).join(', ')
+          : (it.bollaNumber ? esc(formatShortBollaNumber(it.bollaNumber)) : '-');
         return `
         <tr>
           <td style="border-left:1px solid #cbd5e1; border-right:1px solid #cbd5e1; border-bottom:1px solid #e2e8f0; padding:${pad}; font-size:${fSize}; color:#475569; line-height:1.25;">
@@ -5072,7 +5076,7 @@ ${lineeXml}
         </tr>
       `).join('');
 
-      const ddtRefsStr = (f.bollaRefs || []).map(r => `DDT N° ${esc(r.number)} (${formatDateIT(r.date)})`).join(' · ');
+      const ddtRefsStr = (f.bollaRefs || []).map(r => esc(formatShortBollaNumber(r.number))).join(' · ');
       const vatNote = f.vatMode === 'RC_N67'
         ? 'Inversione contabile ex art. 17, c. 6, lett. a-ter D.P.R. 633/72 (Natura N6.7)'
         : f.vatMode === '0'
